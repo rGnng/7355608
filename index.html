@@ -1288,9 +1288,9 @@
     </div>
 
     <div class="hud-panel hud-controls-top">
-      <button class="hud-chip active" data-timer="45" title="CS 1.6 Standard 45s">45s</button>
+      <button class="hud-chip" data-timer="45" title="CS 1.6 Standard 45s">45s</button>
       <button class="hud-chip" data-timer="35" title="CS 1.6 Competitive 35s">35s</button>
-      <button class="hud-chip" data-timer="15" title="Quick Demo 15s">15s</button>
+      <button class="hud-chip active" data-timer="15" title="Quick Demo 15s">15s</button>
       <button class="hud-chip green" id="kitToggle" title="Defuse Kit (5s with kit / 10s without)">KIT: OFF (10s)</button>
       <button class="hud-chip active" id="soundToggle" title="Toggle Sound Effects">SFX: ON</button>
     </div>
@@ -2027,8 +2027,8 @@
   const state = {
     ready: false,
     mode: 'STANDBY', // STANDBY | TYPING | ARMED | DEFUSED | DETONATED
-    totalSeconds: 45,
-    remainingMs: 45000,
+    totalSeconds: 15,
+    remainingMs: 15000,
     inputBuffer: '',
     hasDefuseKit: false,
     defusing: false,
