@@ -459,7 +459,7 @@
     <div class="hud-panel">
       <div class="hud-title">
         <span class="c4-hud-icon" id="hudIcon"></span>
-        <span id="hudStatusText">DE_DUST2 // C4 STANDBY</span>
+        <span id="hudStatusText">C4</span>
       </div>
     </div>
 
@@ -468,7 +468,6 @@
       <button class="hud-chip" data-timer="35" title="CS 1.6 Competitive 35s">35s</button>
       <button class="hud-chip active" data-timer="15" title="Quick Demo 15s">15s</button>
       <button class="hud-chip green" id="kitToggle" title="Defuse Kit (5s with kit / 10s without)">KIT: OFF (10s)</button>
-      <button class="hud-chip active" id="soundToggle" title="Toggle Sound Effects">SFX: ON</button>
     </div>
   </header>
 
@@ -491,7 +490,6 @@
     <div class="action-bar">
       <button class="action-btn defuse" id="defuseBtn" disabled>⛨ HOLD TO DEFUSE (E)</button>
       <button class="action-btn" id="resetViewBtn" title="Reset 3D Camera Angle">⌖ RESET VIEW</button>
-      <button class="action-btn" id="resetBtn">↺ RESET ROUND</button>
     </div>
   </footer>
 
@@ -759,7 +757,6 @@
    * 3. AUDIO ENGINE (Preloaded MP3s + Zero-Latency Web Audio Beep Buffer)
    * ========================================================================= */
   let audioCtx = null;
-  let soundEnabled = true;
   let beepBuffer = null;
   let beepDecoding = false;
   let voiceChainTimeout = null;
@@ -780,13 +777,12 @@
   }
 
   function ensureAudio() {
-    if (!soundEnabled) return null;
     if (!audioCtx) {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (AC) audioCtx = new AC();
     }
     if (audioCtx && audioCtx.state === 'suspended') {
-      audioCtx.resume();
+      audioCtx.resume().catch(() => {});
     }
     if (audioCtx && !beepBuffer && !beepDecoding) {
       loadBeepBuffer(audioCtx);
@@ -796,7 +792,7 @@
 
   function playWeaponEquipSound() {
     const pickupAudio = audioElements.pickup;
-    if (!soundEnabled || !pickupAudio) return;
+    if (!pickupAudio) return;
     try {
       pickupAudio.pause();
       pickupAudio.currentTime = 0;
@@ -804,28 +800,36 @@
     } catch (_) {}
   }
 
-  function playPickupSoundOnBoot() {
+  function unlockAudioOnAnyInput() {
+    ensureAudio();
     const pickupAudio = audioElements.pickup;
-    if (!soundEnabled || pickupPlayed || !pickupAudio) return;
+    if (!pickupPlayed && pickupAudio) {
+      pickupAudio.currentTime = 0;
+      pickupAudio.play().then(() => {
+        pickupPlayed = true;
+      }).catch(() => {});
+    }
+    if (audioCtx && audioCtx.state === 'running' && pickupPlayed) {
+      window.removeEventListener('keydown', unlockAudioOnAnyInput, true);
+      window.removeEventListener('pointerdown', unlockAudioOnAnyInput, true);
+      window.removeEventListener('touchstart', unlockAudioOnAnyInput, true);
+    }
+  }
+
+  window.addEventListener('keydown', unlockAudioOnAnyInput, { capture: true });
+  window.addEventListener('pointerdown', unlockAudioOnAnyInput, { capture: true });
+  window.addEventListener('touchstart', unlockAudioOnAnyInput, { capture: true });
+
+  function playPickupSoundOnBoot() {
+    ensureAudio();
+    const pickupAudio = audioElements.pickup;
+    if (pickupPlayed || !pickupAudio) return;
     pickupAudio.currentTime = 0;
     const p = pickupAudio.play();
     if (p && typeof p.then === 'function') {
       p.then(() => {
         pickupPlayed = true;
-      }).catch(() => {
-        const unlock = (e) => {
-          window.removeEventListener('pointerdown', unlock, true);
-          window.removeEventListener('keydown', unlock, true);
-          if (e && e.target && e.target.id === 'soundToggle') return;
-          if (!soundEnabled || pickupPlayed) return;
-          pickupAudio.currentTime = 0;
-          pickupAudio.play().then(() => {
-            pickupPlayed = true;
-          }).catch(() => {});
-        };
-        window.addEventListener('pointerdown', unlock, { capture: true, once: true });
-        window.addEventListener('keydown', unlock, { capture: true, once: true });
-      });
+      }).catch(() => {});
     } else {
       pickupPlayed = true;
     }
@@ -833,7 +837,7 @@
 
   function playBombPlantedVoice() {
     const a = audioElements.bombPlanted;
-    if (!soundEnabled || !a) return;
+    if (!a) return;
     try {
       stopEmbeddedAudio();
       a.play().catch(() => {});
@@ -843,14 +847,14 @@
   function playBombDefusedVoice() {
     const defused = audioElements.bombDefused;
     const ctWin = audioElements.ctWin;
-    if (!soundEnabled || !defused) return;
+    if (!defused) return;
     try {
       stopEmbeddedAudio();
       defused.onended = () => {
         defused.onended = null;
-        if (!soundEnabled || state.mode !== 'DEFUSED' || !ctWin) return;
+        if (state.mode !== 'DEFUSED' || !ctWin) return;
         voiceChainTimeout = setTimeout(() => {
-          if (!soundEnabled || state.mode !== 'DEFUSED') return;
+          if (state.mode !== 'DEFUSED') return;
           ctWin.currentTime = 0;
           ctWin.play().catch(() => {});
         }, 160);
@@ -861,10 +865,10 @@
 
   function playTerroristsWinVoice(delayMs = 1500) {
     const tWin = audioElements.terroristsWin;
-    if (!soundEnabled || !tWin) return;
+    if (!tWin) return;
     clearTimeout(voiceChainTimeout);
     voiceChainTimeout = setTimeout(() => {
-      if (!soundEnabled || state.mode !== 'DETONATED') return;
+      if (state.mode !== 'DETONATED') return;
       try {
         tWin.pause();
         tWin.currentTime = 0;
@@ -889,7 +893,6 @@
   }
 
   function playC4Beep(volume = 0.92) {
-    if (!soundEnabled) return;
     const ac = ensureAudio();
     if (ac && beepBuffer) {
       const src = ac.createBufferSource();
@@ -979,7 +982,7 @@
 
   function playExplosion() {
     const a = audioElements.explosion;
-    if (!soundEnabled || !a) return;
+    if (!a) return;
     try {
       a.pause();
       a.currentTime = 0;
@@ -1018,9 +1021,7 @@
   const csBanner = document.getElementById('csBanner');
   const defuseBtn = document.getElementById('defuseBtn');
   const resetViewBtn = document.getElementById('resetViewBtn');
-  const resetBtn = document.getElementById('resetBtn');
   const kitToggle = document.getElementById('kitToggle');
-  const soundToggle = document.getElementById('soundToggle');
   const defuseHud = document.getElementById('defuseHud');
   const defuseLabel = document.getElementById('defuseLabel');
   const defuseRemain = document.getElementById('defuseRemain');
@@ -1056,15 +1057,15 @@
     hudIcon.classList.remove('armed', 'defused', 'blink');
     if (state.mode === 'ARMED') {
       hudIcon.classList.add('armed');
-      hudStatusText.textContent = 'BOMB PLANTED // ARMED';
+      hudStatusText.textContent = 'BOMB PLANTED';
     } else if (state.mode === 'DEFUSED') {
       hudIcon.classList.add('defused');
-      hudStatusText.textContent = 'BOMB DEFUSED // CT WIN';
+      hudStatusText.textContent = 'BOMB DEFUSED';
     } else if (state.mode === 'DETONATED') {
       hudIcon.classList.add('armed');
-      hudStatusText.textContent = 'TARGET BOMBED // T WIN';
+      hudStatusText.textContent = 'TARGET BOMBED';
     } else {
-      hudStatusText.textContent = 'DE_DUST2 // C4 STANDBY';
+      hudStatusText.textContent = 'C4';
     }
   }
 
@@ -2213,11 +2214,19 @@
 
     function completeDefuse() {
       stopDefusing();
+      clearTimeout(state.respawnTimeout);
       state.mode = 'DEFUSED';
       flashLed(0, true);
       playBombDefusedVoice();
       showBanner('The bomb has been defused. — Counter-Terrorists Win!', 'ct-win');
       updateHUDControls();
+
+      // Auto drop a fresh C4 after defuse & CT win announcement finish
+      state.respawnTimeout = setTimeout(() => {
+        if (state.mode === 'DEFUSED') {
+          respawnFreshC4();
+        }
+      }, 4500);
     }
 
     function startDefusing() {
@@ -2604,28 +2613,10 @@
       playSwitchClick();
     });
 
-    soundToggle.addEventListener('click', () => {
-      if (!state.ready) return;
-      soundEnabled = !soundEnabled;
-      soundToggle.classList.toggle('active', soundEnabled);
-      soundToggle.textContent = soundEnabled ? 'SFX: ON' : 'SFX: OFF';
-      if (soundEnabled) {
-        playSwitchClick();
-      } else {
-        stopEmbeddedAudio();
-      }
-    });
-
     resetViewBtn.addEventListener('click', () => {
       if (!state.ready) return;
       playSwitchClick();
       resetCameraView();
-    });
-
-    resetBtn.addEventListener('click', () => {
-      if (!state.ready) return;
-      playSwitchClick();
-      resetRound();
     });
 
     defuseBtn.addEventListener('pointerdown', (e) => {
