@@ -10,20 +10,7 @@
     --hud-green: #8cff4b;
     --hud-red: #ff3525;
     --hud-bg: rgba(12, 14, 12, 0.72);
-    --hud-border: rgba(255, 176, 0, 0.32);
-
-    --c4-tan-1: #cab99b;
-    --c4-tan-2: #b9a684;
-    --c4-tan-3: #9e8a69;
-    --c4-tan-dark: #7d6b4f;
-
-    --pcb-green-1: #1d6b38;
-    --pcb-green-2: #14542b;
-    --pcb-green-3: #0d3d1e;
-
-    --tape-1: #8b9094;
-    --tape-2: #757b80;
-    --tape-3: #5e6469;
+    --hud-border: rgba(255, 176, 0, 0.34);
   }
 
   * {
@@ -37,1132 +24,31 @@
     margin: 0;
     padding: 0;
     width: 100%;
-    min-height: 100dvh;
-    background: #1b1a17;
+    height: 100%;
+    overflow: hidden;
+    background: #171512;
     color: #e6e2d5;
     font-family: "Courier New", "Consolas", "SFMono-Regular", monospace;
-    overflow-x: hidden;
   }
 
-  /* Gritty Dust2 / Concrete Bombsite Surface */
-  body {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: space-between;
-    position: relative;
-    background-color: #2b2722;
-    background-image:
-      radial-gradient(ellipse 75% 70% at 50% 48%, rgba(88, 79, 66, 0.52) 0%, rgba(36, 32, 27, 0.85) 68%, rgba(16, 14, 12, 0.96) 100%),
-      repeating-linear-gradient(112deg, rgba(255,255,255,0.014) 0px, rgba(255,255,255,0.014) 2px, transparent 2px, transparent 9px),
-      repeating-linear-gradient(24deg, rgba(0,0,0,0.06) 0px, rgba(0,0,0,0.06) 1px, transparent 1px, transparent 7px);
-  }
-
-  /* Subtle SVG concrete grain & bombsite A stencil */
-  .ground-overlay {
+  /* Full-viewport Three.js WebGL Stage */
+  #sceneContainer {
     position: fixed;
     inset: 0;
-    pointer-events: none;
-    z-index: 0;
-    opacity: 0.55;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0.18'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='0.28'/%3E%3C/svg%3E");
-  }
-
-  .bombsite-stencil {
-    position: fixed;
-    left: 6vw;
-    bottom: 12vh;
-    font-family: "Impact", "Arial Black", sans-serif;
-    font-size: clamp(90px, 18vw, 220px);
-    line-height: 0.88;
-    color: rgba(182, 46, 32, 0.085);
-    letter-spacing: -4px;
-    transform: rotate(-11deg);
-    pointer-events: none;
-    z-index: 0;
-    text-shadow: 0 0 18px rgba(182, 46, 32, 0.05);
-  }
-
-  .bombsite-stencil span {
-    display: block;
-    font-size: 0.22em;
-    letter-spacing: 6px;
-    margin-top: 6px;
-    color: rgba(205, 182, 130, 0.075);
-  }
-
-  /* Ambient red LED glow spill onto the floor when bomb blinks */
-  .ambient-led-spill {
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
     z-index: 1;
-    background: radial-gradient(circle 340px at 50% 48%, rgba(255, 25, 15, 0.26) 0%, rgba(255, 10, 0, 0.06) 45%, transparent 72%);
-    opacity: 0;
-    transition: opacity 0.04s linear;
+    touch-action: none;
+    cursor: grab;
   }
-  .ambient-led-spill.lit {
-    opacity: 1;
+  #sceneContainer.dragging {
+    cursor: grabbing;
   }
-
-  /* Top CS 1.6 HUD Bar */
-  .hud-top {
-    position: relative;
-    z-index: 20;
-    width: 100%;
-    max-width: 980px;
-    padding: 12px 16px 4px;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-  }
-
-  .hud-panel {
-    background: var(--hud-bg);
-    border: 1px solid var(--hud-border);
-    border-radius: 3px;
-    padding: 6px 12px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    box-shadow: 0 4px 16px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,176,0,0.08);
-    backdrop-filter: blur(4px);
-  }
-
-  .hud-title {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    color: var(--hud-amber);
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 1px;
-    text-shadow: 0 0 8px rgba(255, 176, 0, 0.35);
-  }
-
-  .c4-hud-icon {
-    width: 14px;
-    height: 14px;
-    border-radius: 2px;
-    border: 1.5px solid var(--hud-amber);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    position: relative;
-  }
-  .c4-hud-icon::after {
-    content: "";
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--hud-amber);
-    transition: background 0.1s, box-shadow 0.1s;
-  }
-  .c4-hud-icon.armed {
-    border-color: var(--hud-red);
-  }
-  .c4-hud-icon.armed::after {
-    background: #55110d;
-  }
-  .c4-hud-icon.armed.blink::after {
-    background: #ff2d1f;
-    box-shadow: 0 0 10px #ff2d1f, 0 0 16px #ff2d1f;
-  }
-  .c4-hud-icon.defused {
-    border-color: var(--hud-green);
-  }
-  .c4-hud-icon.defused::after {
-    background: var(--hud-green);
-    box-shadow: 0 0 8px var(--hud-green);
-  }
-
-  .hud-controls-top {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex-wrap: wrap;
-  }
-
-  .hud-chip {
-    appearance: none;
-    background: rgba(255, 176, 0, 0.08);
-    border: 1px solid rgba(255, 176, 0, 0.3);
-    color: var(--hud-amber);
-    font-family: inherit;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.7px;
-    padding: 5px 9px;
-    border-radius: 2px;
+  #sceneContainer.over-key {
     cursor: pointer;
-    transition: all 0.12s ease;
   }
-  .hud-chip:hover {
-    background: rgba(255, 176, 0, 0.2);
-    border-color: rgba(255, 176, 0, 0.65);
-  }
-  .hud-chip.active {
-    background: rgba(255, 176, 0, 0.28);
-    border-color: var(--hud-amber);
-    color: #fff3d1;
-    box-shadow: 0 0 10px rgba(255, 176, 0, 0.22);
-  }
-  .hud-chip.green.active {
-    background: rgba(140, 255, 75, 0.2);
-    border-color: var(--hud-green);
-    color: #dffec8;
-  }
-  .hud-chip:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
-  }
-
-  /* CS 1.6 Radio / Center Announcement Banner */
-  .cs-banner {
-    position: fixed;
-    top: 72px;
-    left: 50%;
-    transform: translateX(-50%) translateY(-8px);
-    z-index: 40;
-    pointer-events: none;
-    background: rgba(8, 10, 8, 0.84);
-    border: 1px solid rgba(255, 176, 0, 0.55);
-    color: #ffd366;
-    font-size: 14px;
-    font-weight: 700;
-    letter-spacing: 1.4px;
-    text-transform: uppercase;
-    padding: 8px 20px;
-    border-radius: 2px;
-    text-shadow: 0 0 10px rgba(255, 176, 0, 0.45);
-    box-shadow: 0 8px 28px rgba(0,0,0,0.65);
-    opacity: 0;
-    transition: opacity 0.2s ease, transform 0.2s ease;
-    white-space: nowrap;
-  }
-  .cs-banner.show {
-    opacity: 1;
-    transform: translateX(-50%) translateY(0);
-  }
-  .cs-banner.ct-win {
-    border-color: rgba(120, 200, 255, 0.7);
-    color: #9ed8ff;
-    text-shadow: 0 0 12px rgba(100, 190, 255, 0.5);
-  }
-  .cs-banner.t-win {
-    border-color: rgba(255, 72, 48, 0.8);
-    color: #ff7a66;
-    text-shadow: 0 0 12px rgba(255, 65, 40, 0.6);
-  }
-
-  /* CS 1.6 Defuse Progress Bar Overlay */
-  .defuse-hud {
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    z-index: 45;
-    width: 280px;
-    background: rgba(8, 10, 8, 0.86);
-    border: 1px solid rgba(255, 176, 0, 0.65);
-    padding: 12px 14px;
-    border-radius: 2px;
-    box-shadow: 0 10px 36px rgba(0,0,0,0.75);
-    pointer-events: none;
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity 0.12s ease;
-  }
-  .defuse-hud.active {
-    opacity: 1;
-    visibility: visible;
-  }
-  .defuse-hud-label {
-    display: flex;
-    justify-content: space-between;
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--hud-amber);
-    margin-bottom: 7px;
-    letter-spacing: 0.8px;
-  }
-  .defuse-bar-track {
-    width: 100%;
-    height: 14px;
-    background: rgba(255, 176, 0, 0.12);
-    border: 1px solid rgba(255, 176, 0, 0.45);
-    padding: 2px;
-  }
-  .defuse-bar-fill {
-    height: 100%;
-    width: 0%;
-    background: linear-gradient(90deg, #e08d00, #ffc933);
-    box-shadow: 0 0 10px rgba(255, 176, 0, 0.55);
-  }
-
-  /* Main Stage */
-  .stage {
-    position: relative;
-    z-index: 10;
-    flex: 1;
-    width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 18px 12px 14px;
-  }
-
-  /* Shake wrapper for detonation */
-  .c4-rig {
-    position: relative;
-    width: 396px;
-    height: 572px;
-    transform-origin: center center;
-    transition: scale 0.25s ease;
-  }
-
-  @media (max-width: 460px) {
-    .c4-rig {
-      scale: 0.82;
-      margin: -42px 0;
-    }
-  }
-  @media (max-height: 770px) and (min-width: 461px) {
-    .c4-rig {
-      scale: 0.86;
-      margin: -30px 0;
-    }
-  }
-  @media (max-height: 670px) and (min-width: 461px) {
-    .c4-rig {
-      scale: 0.75;
-      margin: -62px 0;
-    }
-  }
-
-  .c4-rig.detonate-shake {
-    animation: shake-boom 0.55s cubic-bezier(.36,.07,.19,.97) both;
-  }
-
-  .c4-rig.dropping-in {
-    animation: c4-drop-in 0.66s cubic-bezier(0.22, 0.9, 0.35, 1) forwards;
-  }
-
-  @keyframes c4-drop-in {
-    0%   { transform: translateY(-112vh) rotate(-8deg) scale(1.14); opacity: 0; }
-    12%  { opacity: 1; }
-    66%  { transform: translateY(10px) rotate(1.6deg) scale(0.985); opacity: 1; }
-    80%  { transform: translateY(-8px) rotate(-0.8deg) scale(1.01); }
-    91%  { transform: translateY(3px) rotate(0.25deg) scale(0.996); }
-    100% { transform: translateY(0) rotate(0deg) scale(1); opacity: 1; }
-  }
-
-  /* Blast shockwave ring, smoke & floor scorch mark */
-  .blast-fx {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: 1px;
-    height: 1px;
-    pointer-events: none;
-    z-index: 3;
-  }
-  .blast-ring {
-    position: absolute;
-    left: -180px;
-    top: -180px;
-    width: 360px;
-    height: 360px;
-    border-radius: 50%;
-    border: 10px solid rgba(255, 200, 90, 0.92);
-    box-shadow: 0 0 42px rgba(255, 115, 20, 0.95), inset 0 0 36px rgba(255, 220, 120, 0.75);
-    opacity: 0;
-    transform: scale(0.15);
-  }
-  .blast-fx.boom .blast-ring {
-    animation: blast-ring-expand 0.72s cubic-bezier(0.12, 0.85, 0.25, 1) forwards;
-  }
-  @keyframes blast-ring-expand {
-    0%   { opacity: 1; transform: scale(0.12); border-width: 14px; }
-    45%  { opacity: 0.78; }
-    100% { opacity: 0; transform: scale(2.85); border-width: 1px; }
-  }
-
-  .blast-smoke {
-    position: absolute;
-    left: -170px;
-    top: -170px;
-    width: 340px;
-    height: 340px;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(255, 145, 35, 0.75) 0%, rgba(75, 45, 25, 0.65) 38%, rgba(18, 16, 14, 0.55) 68%, transparent 100%);
-    filter: blur(14px);
-    opacity: 0;
-    transform: scale(0.25);
-  }
-  .blast-fx.boom .blast-smoke {
-    animation: blast-smoke-puff 1.75s cubic-bezier(0.14, 0.78, 0.28, 1) forwards;
-  }
-  @keyframes blast-smoke-puff {
-    0%   { opacity: 0.95; transform: scale(0.25); }
-    25%  { opacity: 0.82; transform: scale(1.45); }
-    100% { opacity: 0; transform: scale(2.6); }
-  }
-
-  .blast-scorch {
-    position: absolute;
-    left: -195px;
-    top: -195px;
-    width: 390px;
-    height: 390px;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(8, 7, 6, 0.78) 0%, rgba(16, 13, 10, 0.55) 45%, rgba(28, 22, 16, 0.18) 72%, transparent 100%);
-    filter: blur(10px);
-    opacity: 0;
-  }
-  .blast-fx.boom .blast-scorch {
-    animation: blast-scorch-fade 3.6s ease-out forwards;
-  }
-  @keyframes blast-scorch-fade {
-    0%   { opacity: 0; transform: scale(0.6); }
-    10%  { opacity: 0.92; transform: scale(1.06); }
-    78%  { opacity: 0.72; transform: scale(1.08); }
-    100% { opacity: 0; transform: scale(1.1); }
-  }
-
-  /* Exploded state: every C4 component shatters and blasts outward */
-  .c4-rig.exploded {
-    pointer-events: none;
-  }
-  .c4-rig.exploded .c4-ground-shadow {
-    transition: opacity 0.28s ease-out, transform 0.35s ease-out;
-    opacity: 0;
-    transform: translate(12px, 18px) scale(0.35);
-  }
-  .c4-rig.exploded .c4-body {
-    background: transparent;
-    box-shadow: none;
-    overflow: visible;
-  }
-  .c4-rig.exploded .c4-brick,
-  .c4-rig.exploded .duct-tape,
-  .c4-rig.exploded .wires-back-svg,
-  .c4-rig.exploded .wires-front-svg,
-  .c4-rig.exploded .wire-tape-strip,
-  .c4-rig.exploded .ribbons-svg,
-  .c4-rig.exploded .lcd-module,
-  .c4-rig.exploded .keypad-pcb,
-  .c4-rig.exploded .keypad-housing,
-  .c4-rig.exploded .capacitor,
-  .c4-rig.exploded .bomb-led-wrap,
-  .c4-rig.exploded .kp-btn {
-    transition:
-      transform 0.98s cubic-bezier(0.11, 0.86, 0.24, 1),
-      opacity 0.92s cubic-bezier(0.55, 0.05, 0.88, 0.45);
-    opacity: 0;
-  }
-
-  .c4-rig.exploded .c4-brick:nth-child(1) { transform: translate(-480px, 210px) rotate(-148deg) scale(0.76); }
-  .c4-rig.exploded .c4-brick:nth-child(2) { transform: translate(35px, 470px) rotate(118deg) scale(0.72); }
-  .c4-rig.exploded .c4-brick:nth-child(3) { transform: translate(520px, 185px) rotate(162deg) scale(0.76); }
-
-  .c4-rig.exploded .duct-tape.upper { transform: translate(-430px, -295px) rotate(-198deg) scale(0.8); }
-  .c4-rig.exploded .duct-tape.lower { transform: translate(420px, 370px) rotate(212deg) scale(0.8); }
-
-  .c4-rig.exploded .wires-back-svg  { transform: translate(-175px, -490px) rotate(-135deg) scale(0.85); }
-  .c4-rig.exploded .wires-front-svg { transform: translate(-510px, -45px) rotate(-255deg) scale(0.74); }
-  .c4-rig.exploded .wire-tape-strip { transform: translate(-550px, -310px) rotate(-320deg) scale(0.6); }
-  .c4-rig.exploded .ribbons-svg     { transform: translate(540px, -165px) rotate(178deg) scale(0.84); }
-
-  .c4-rig.exploded .lcd-module      { transform: translate(350px, -460px) rotate(238deg) scale(0.78); }
-  .c4-rig.exploded .keypad-pcb      { transform: translate(-340px, 380px) rotate(-168deg) scale(0.78); }
-  .c4-rig.exploded .keypad-housing  { transform: translate(260px, 210px) rotate(146deg) scale(0.84); }
-
-  .c4-rig.exploded .bomb-led-wrap            { transform: translate(-250px, -480px) rotate(-210deg) scale(0.7); }
-  .c4-rig.exploded .capacitor:nth-child(1)   { transform: translate(-180px, -430px) rotate(-290deg) scale(0.75); }
-  .c4-rig.exploded .capacitor:nth-child(2)   { transform: translate(45px, -520px) rotate(245deg) scale(0.75); }
-  .c4-rig.exploded .capacitor:nth-child(3)   { transform: translate(285px, -395px) rotate(315deg) scale(0.75); }
-
-  .c4-rig.exploded .kp-btn:nth-child(3n+1)   { transform: translate(-110px, -60px) rotate(-95deg); }
-  .c4-rig.exploded .kp-btn:nth-child(3n+2)   { transform: translate(15px, 95px) rotate(75deg); }
-  .c4-rig.exploded .kp-btn:nth-child(3n)     { transform: translate(135px, -45px) rotate(115deg); }
-
-  @keyframes shake-boom {
-    0%   { transform: translate(0, 0) rotate(0deg) scale(1); }
-    10%  { transform: translate(-14px, -10px) rotate(-2.5deg) scale(1.03); }
-    20%  { transform: translate(16px, 8px) rotate(2.2deg) scale(1.02); }
-    35%  { transform: translate(-12px, 12px) rotate(-1.8deg); }
-    50%  { transform: translate(10px, -8px) rotate(1.4deg); }
-    65%  { transform: translate(-6px, 5px) rotate(-0.8deg); }
-    80%  { transform: translate(4px, -3px) rotate(0.4deg); }
-    100% { transform: translate(0, 0) rotate(0deg) scale(1); }
-  }
-
-  /* Soft contact shadow beneath the C4 package */
-  .c4-ground-shadow {
-    position: absolute;
-    inset: 46px 20px 10px 26px;
-    border-radius: 20px;
-    background: rgba(0, 0, 0, 0.72);
-    filter: blur(22px);
-    transform: translate(12px, 18px);
-    z-index: 0;
-  }
-
-  /* Back SVG layer: top wires, blasting caps, side wires */
-  .wires-back-svg {
-    position: absolute;
-    inset: 0;
-    width: 396px;
-    height: 572px;
-    overflow: visible;
-    pointer-events: none;
-    z-index: 1;
-  }
-
-  /* Main C4 Package Body (3 wrapped tan C4 putty blocks) */
-  .c4-body {
-    position: absolute;
-    top: 52px;
-    left: 26px;
-    width: 344px;
-    height: 504px;
-    border-radius: 14px;
-    z-index: 2;
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
-    gap: 2px;
-    padding: 2px;
-    background: #5c4e39;
-    box-shadow:
-      0 18px 34px rgba(0, 0, 0, 0.65),
-      0 4px 10px rgba(0, 0, 0, 0.5),
-      inset 0 1px 2px rgba(255, 240, 210, 0.25);
-    overflow: hidden;
-  }
-
-  .c4-brick {
-    position: relative;
-    height: 100%;
-    border-radius: 10px;
-    background:
-      linear-gradient(90deg, rgba(84,68,46,0.34) 0%, rgba(255,244,222,0.16) 14%, rgba(255,255,255,0) 48%, rgba(72,58,38,0.28) 100%),
-      linear-gradient(180deg, #d2c2a6 0%, #c4b192 22%, #baa583 72%, #a69170 94%, #8d795a 100%);
-    box-shadow:
-      inset 2px 0 4px rgba(255, 248, 232, 0.25),
-      inset -2px 0 5px rgba(66, 52, 34, 0.45),
-      inset 0 6px 10px rgba(255, 245, 224, 0.22),
-      inset 0 -8px 12px rgba(62, 48, 30, 0.42);
-    overflow: hidden;
-  }
-
-  /* Wrapped paper/plastic end creases on C4 blocks */
-  .c4-brick::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23f)' opacity='0.11'/%3E%3C/svg%3E");
-    pointer-events: none;
-  }
-  .c4-brick::after {
-    content: "";
-    position: absolute;
-    left: 6px;
-    right: 6px;
-    bottom: 8px;
-    height: 18px;
-    border-top: 1px solid rgba(90, 72, 48, 0.28);
-    background: linear-gradient(180deg, rgba(80,64,42,0.16), transparent);
-    border-radius: 0 0 6px 6px;
-    pointer-events: none;
-  }
-
-  /* Faint authentic M112 C4 Stencil on left brick (seen in Ref Image 3) */
-  .brick-stencil {
-    position: absolute;
-    left: 10px;
-    bottom: 108px;
-    font-family: "Arial Narrow", "Helvetica Neue", sans-serif;
-    font-size: 9px;
-    font-weight: 700;
-    line-height: 1.25;
-    letter-spacing: 0.6px;
-    color: rgba(54, 46, 36, 0.48);
-    transform: rotate(-90deg);
-    transform-origin: left bottom;
-    white-space: nowrap;
-    pointer-events: none;
-    text-transform: uppercase;
-  }
-
-  /* Scorched overlay when detonated */
-  .c4-body.detonated::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(circle at 50% 45%, rgba(20, 12, 8, 0.85) 0%, rgba(12, 8, 6, 0.68) 65%, rgba(0, 0, 0, 0.45) 100%);
-    z-index: 30;
-    pointer-events: none;
-  }
-
-  /* Wide Matte Grey Duct Tape Bands (upper & lower, from all 3 Ref Images) */
-  .duct-tape {
-    position: absolute;
-    left: 20px;
-    width: 356px;
-    height: 60px;
-    z-index: 4;
-    border-radius: 3px;
-    background:
-      repeating-linear-gradient(0deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 1px, transparent 1px, transparent 3px),
-      repeating-linear-gradient(90deg, rgba(0,0,0,0.04) 0px, rgba(0,0,0,0.04) 1px, transparent 1px, transparent 4px),
-      linear-gradient(180deg, rgba(220,226,232,0.22) 0%, rgba(138,145,152,0.92) 14%, rgba(114,121,128,0.95) 54%, rgba(92,98,105,0.96) 90%, rgba(60,65,70,0.98) 100%);
-    box-shadow:
-      0 4px 10px rgba(0, 0, 0, 0.38),
-      inset 0 1px 1px rgba(255, 255, 255, 0.35),
-      inset 0 -1px 2px rgba(0, 0, 0, 0.35);
-    pointer-events: none;
-  }
-  .duct-tape::before, .duct-tape::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    width: 18px;
-    pointer-events: none;
-  }
-  .duct-tape::before {
-    left: 0;
-    background: linear-gradient(90deg, rgba(0,0,0,0.38), transparent);
-  }
-  .duct-tape::after {
-    right: 0;
-    background: linear-gradient(270deg, rgba(0,0,0,0.38), transparent);
-  }
-  .duct-tape.upper {
-    top: 146px;
-    height: 62px;
-    transform: rotate(-0.8deg);
-  }
-  .duct-tape.lower {
-    top: 478px;
-    height: 54px;
-    z-index: 5;
-    transform: rotate(0.9deg);
-  }
-
-  /* Ribbon Cables & Front Wires SVG Overlay */
-  .ribbons-svg {
-    position: absolute;
-    inset: 0;
-    width: 396px;
-    height: 572px;
-    overflow: visible;
-    pointer-events: none;
-    z-index: 6;
-  }
-
-  .wires-front-svg {
-    position: absolute;
-    inset: 0;
-    width: 396px;
-    height: 572px;
-    overflow: visible;
-    pointer-events: none;
-    z-index: 8;
-  }
-
-  /* Upper LCD Module PCB (1602 Green PCB + Metallic Frame + Yellow-Green LCD) */
-  .lcd-module {
-    position: absolute;
-    top: 72px;
-    left: 84px;
-    width: 266px;
-    height: 112px;
-    z-index: 7;
-    transform: rotate(1.4deg);
-    border-radius: 5px;
-    background:
-      linear-gradient(155deg, #217a40 0%, #165c2e 52%, #0f4221 100%);
-    border: 1px solid #2b924e;
-    box-shadow:
-      0 8px 18px rgba(0, 0, 0, 0.56),
-      0 2px 4px rgba(0, 0, 0, 0.5),
-      inset 0 1px 1px rgba(180, 255, 195, 0.28);
-    padding: 13px 12px 15px;
-  }
-
-  /* Corner mounting holes on LCD PCB */
-  .pcb-hole {
-    position: absolute;
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: #1a1714;
-    border: 2px solid #c9b468;
-    box-shadow: inset 0 1px 2px rgba(0,0,0,0.9), 0 0 0 1px rgba(0,0,0,0.35);
-  }
-  .lcd-module .pcb-hole.tl { top: 4px; left: 4px; }
-  .lcd-module .pcb-hole.tr { top: 4px; right: 4px; }
-  .lcd-module .pcb-hole.bl { bottom: 4px; left: 4px; }
-  .lcd-module .pcb-hole.br { bottom: 4px; right: 4px; }
-
-  /* Solder pin header row on bottom of LCD PCB */
-  .lcd-solder-pins {
-    position: absolute;
-    bottom: 3px;
-    left: 18px;
-    right: 68px;
-    height: 7px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-  .lcd-solder-pin {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #ffffff, #b4bcc2 55%, #5b6268 100%);
-    box-shadow: 0 0 0 1px #c8b263;
-  }
-
-  /* Black IDC Ribbon Header under right side of LCD */
-  .lcd-idc-header {
-    position: absolute;
-    bottom: -7px;
-    right: 14px;
-    width: 58px;
-    height: 15px;
-    border-radius: 2px;
-    background: linear-gradient(180deg, #323539, #15171a 60%, #090a0c);
-    border: 1px solid #484d54;
-    box-shadow: 0 3px 6px rgba(0,0,0,0.6);
-  }
-
-  /* Dark Bezel around the 16x2 LCD glass */
-  .lcd-bezel {
-    width: 100%;
-    height: 100%;
-    border-radius: 3px;
-    padding: 7px 8px;
-    background: linear-gradient(160deg, #34383d 0%, #1d2024 45%, #111316 100%);
-    border: 1px solid #4a5057;
-    box-shadow:
-      0 3px 8px rgba(0, 0, 0, 0.55),
-      inset 0 1px 1px rgba(255, 255, 255, 0.2),
-      inset 0 -2px 3px rgba(0, 0, 0, 0.8);
-    position: relative;
-  }
-
-  .lcd-glass-well {
-    width: 100%;
-    height: 100%;
-    border-radius: 2px;
-    position: relative;
-    overflow: hidden;
-    background: #84ad18;
-    box-shadow:
-      inset 0 3px 7px rgba(15, 24, 4, 0.72),
-      inset 0 0 12px rgba(40, 62, 6, 0.55);
-    transition: filter 0.25s ease, box-shadow 0.25s ease;
-  }
-
-  .lcd-glass-well.backlight-on {
-    box-shadow:
-      inset 0 3px 7px rgba(18, 28, 4, 0.58),
-      0 0 18px rgba(178, 232, 24, 0.42),
-      0 0 34px rgba(162, 224, 18, 0.2);
-  }
-
-  .lcd-glass-well.powered-off {
-    filter: brightness(0.32) saturate(0.45);
-    box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.85);
-  }
-
-  #lcdCanvas {
+  #sceneContainer canvas {
     display: block;
     width: 100%;
     height: 100%;
-    image-rendering: pixelated;
-  }
-
-  /* Subtle diagonal glass glare across LCD */
-  .lcd-glass-well::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(125deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.05) 38%, transparent 40%, transparent 100%);
-    pointer-events: none;
-  }
-
-  /* Lower Keypad Assembly Green PCB */
-  .keypad-pcb {
-    position: absolute;
-    top: 204px;
-    left: 66px;
-    width: 244px;
-    height: 280px;
-    z-index: 7;
-    transform: rotate(0.9deg);
-    border-radius: 5px;
-    background:
-      linear-gradient(162deg, #1f763d 0%, #16592d 48%, #0e3d1e 100%);
-    border: 1px solid #2a8d4c;
-    box-shadow:
-      0 10px 22px rgba(0, 0, 0, 0.58),
-      0 2px 5px rgba(0, 0, 0, 0.48),
-      inset 0 1px 1px rgba(175, 255, 195, 0.25);
-  }
-
-  /* Left black IDC connector for left ribbon cable */
-  .left-idc-header {
-    position: absolute;
-    top: 28px;
-    left: -10px;
-    width: 16px;
-    height: 66px;
-    border-radius: 2px;
-    background: linear-gradient(90deg, #121417, #2d3136 55%, #16181c);
-    border: 1px solid #454a52;
-    box-shadow: -3px 3px 7px rgba(0,0,0,0.55);
-  }
-
-  /* Top Electronic Component Strip (White JST connectors, Red LED, 3 Capacitors) */
-  .pcb-top-components {
-    position: relative;
-    height: 44px;
-    padding: 5px 10px 0 14px;
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-  }
-
-  /* White 2-pin JST wire headers */
-  .jst-group {
-    display: flex;
-    gap: 5px;
-    align-items: flex-end;
-    padding-bottom: 4px;
-  }
-  .jst-plug {
-    width: 19px;
-    height: 18px;
-    border-radius: 2px;
-    background: linear-gradient(180deg, #f3f1ea, #d5d0c4 75%, #b4afa3);
-    border: 1px solid #969084;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.5), inset 0 1px 0 #fff;
-    position: relative;
-  }
-  .jst-plug::after {
-    content: "";
-    position: absolute;
-    top: 4px;
-    left: 3px;
-    right: 3px;
-    height: 5px;
-    background: rgba(60, 56, 48, 0.25);
-    border-radius: 1px;
-  }
-
-  /* Iconic Blinking Red 5mm Bomb LED */
-  .bomb-led-wrap {
-    position: relative;
-    width: 24px;
-    height: 24px;
-    margin-bottom: 4px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .bomb-led {
-    width: 15px;
-    height: 15px;
-    border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #a83232 0%, #5e0c0c 58%, #2a0404 100%);
-    border: 1.5px solid #240707;
-    box-shadow:
-      inset 0 2px 3px rgba(255, 190, 190, 0.35),
-      0 2px 5px rgba(0, 0, 0, 0.7);
-    transition: background 0.03s linear, box-shadow 0.04s linear;
-    position: relative;
-    z-index: 2;
-  }
-  .bomb-led.lit {
-    background: radial-gradient(circle at 42% 38%, #fff8eb 0%, #ff5a36 32%, #ff1808 68%, #b80000 100%);
-    box-shadow:
-      0 0 10px 3px rgba(255, 42, 24, 0.95),
-      0 0 26px 9px rgba(255, 22, 10, 0.72),
-      0 0 56px 18px rgba(255, 15, 0, 0.42);
-  }
-  .bomb-led.green-lit {
-    background: radial-gradient(circle at 42% 38%, #f4ffe8 0%, #8bff4d 35%, #2cc91c 70%, #0d6e09 100%);
-    box-shadow:
-      0 0 10px 2px rgba(90, 255, 65, 0.9),
-      0 0 24px 8px rgba(55, 220, 35, 0.55);
-  }
-
-  /* 3 Cylindrical Electrolytic Capacitors (from Ref Images 1 & 2) */
-  .cap-row {
-    display: flex;
-    gap: 5px;
-    align-items: flex-end;
-    padding-bottom: 1px;
-  }
-  .capacitor {
-    width: 30px;
-    height: 30px;
-    border-radius: 50%;
-    position: relative;
-    background:
-      radial-gradient(circle at 36% 32%, #2b6156 0%, #163d35 65%, #0c221d 100%);
-    box-shadow:
-      0 4px 7px rgba(0, 0, 0, 0.65),
-      inset 0 1px 2px rgba(170, 235, 220, 0.3);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .capacitor::before {
-    content: "";
-    width: 23px;
-    height: 23px;
-    border-radius: 50%;
-    background:
-      conic-gradient(from 25deg, #d7dde2 0deg, #919aa2 55deg, #eef2f5 130deg, #7e8790 215deg, #e2e7ec 300deg, #d7dde2 360deg);
-    box-shadow:
-      inset 0 0 2px rgba(0, 0, 0, 0.6),
-      0 0 0 1px rgba(12, 30, 26, 0.85);
-  }
-  /* Cross vent scoring on aluminum capacitor top */
-  .capacitor::after {
-    content: "";
-    position: absolute;
-    width: 15px;
-    height: 15px;
-    background:
-      linear-gradient(45deg, transparent 46%, rgba(45, 50, 56, 0.65) 48%, rgba(45, 50, 56, 0.65) 52%, transparent 54%),
-      linear-gradient(-45deg, transparent 46%, rgba(45, 50, 56, 0.65) 48%, rgba(45, 50, 56, 0.65) 52%, transparent 54%);
-    pointer-events: none;
-  }
-
-  /* 3x4 Tactile Matrix Keypad Housing */
-  .keypad-housing {
-    position: relative;
-    margin: 4px 12px 0;
-    padding: 13px 13px 15px;
-    border-radius: 7px;
-    background:
-      radial-gradient(circle at 30% 15%, rgba(255,255,255,0.06), transparent 60%),
-      linear-gradient(155deg, #32363b 0%, #23262a 48%, #181a1d 100%);
-    border: 1px solid #444950;
-    box-shadow:
-      0 7px 14px rgba(0, 0, 0, 0.65),
-      0 2px 3px rgba(0, 0, 0, 0.7),
-      inset 0 1px 1px rgba(255, 255, 255, 0.16),
-      inset 0 -2px 5px rgba(0, 0, 0, 0.65);
-  }
-
-  /* Subtle textured ABS plastic grain on keypad */
-  .keypad-housing::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: 6px;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.35' numOctaves='2'/%3E%3C/filter%3E%3Crect width='80' height='80' filter='url(%23g)' opacity='0.14'/%3E%3C/svg%3E");
-    pointer-events: none;
-  }
-
-  .kp-screw {
-    position: absolute;
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: #101214;
-    box-shadow: inset 0 1px 2px #000, 0 1px 0 rgba(255,255,255,0.12);
-  }
-  .kp-screw.tl { top: 5px; left: 5px; }
-  .kp-screw.tr { top: 5px; right: 5px; }
-  .kp-screw.bl { bottom: 5px; left: 5px; }
-  .kp-screw.br { bottom: 5px; right: 5px; }
-
-  .keypad-grid {
-    position: relative;
-    z-index: 2;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 11px 12px;
-  }
-
-  .kp-btn {
-    appearance: none;
-    position: relative;
-    height: 36px;
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-    font-family: "Helvetica Neue", "Arial", sans-serif;
-    font-size: 19px;
-    font-weight: 800;
-    color: #eef1f4;
-    text-shadow: 0 -1px 1px rgba(0, 0, 0, 0.75);
-    background:
-      linear-gradient(175deg, #4b5058 0%, #373b42 42%, #292c31 100%);
-    box-shadow:
-      0 4px 0 #111316,
-      0 6px 8px rgba(0, 0, 0, 0.65),
-      inset 0 1px 1px rgba(255, 255, 255, 0.28),
-      inset 0 -1px 2px rgba(0, 0, 0, 0.45);
-    transition: transform 0.05s ease, box-shadow 0.05s ease, background 0.08s ease;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .kp-btn:hover {
-    background: linear-gradient(175deg, #565c66 0%, #3f444c 42%, #2f3339 100%);
-    color: #ffffff;
-  }
-
-  .kp-btn:active,
-  .kp-btn.pressed {
-    transform: translateY(3px);
-    background: linear-gradient(175deg, #32363c 0%, #26292e 100%);
-    box-shadow:
-      0 1px 0 #111316,
-      0 2px 3px rgba(0, 0, 0, 0.6),
-      inset 0 2px 4px rgba(0, 0, 0, 0.55);
-  }
-
-  .kp-btn.hint-glow {
-    box-shadow:
-      0 4px 0 #111316,
-      0 0 12px rgba(255, 190, 40, 0.55),
-      inset 0 1px 1px rgba(255, 230, 140, 0.5);
-  }
-
-  /* Bottom solder pads strip along lower edge of keypad PCB (Ref Image 1) */
-  .kp-bottom-pads {
-    position: absolute;
-    bottom: 6px;
-    left: 28px;
-    right: 28px;
-    height: 12px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-  .kp-pad {
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #ffffff 0%, #bcc4ca 48%, #5a6168 100%);
-    box-shadow: 0 0 0 1.5px #d4bf72, 0 1px 2px rgba(0,0,0,0.6);
-  }
-
-  /* Small black electrical tape holding red wire on left (Ref Image 2) */
-  .wire-tape-strip {
-    position: absolute;
-    top: 102px;
-    left: 16px;
-    width: 34px;
-    height: 14px;
-    background: linear-gradient(180deg, #2d3034, #141618);
-    border-radius: 1px;
-    transform: rotate(-16deg);
-    box-shadow: 0 2px 5px rgba(0,0,0,0.55);
-    z-index: 8;
-    pointer-events: none;
-  }
-
-  /* Detonation White-Orange Flash Overlay */
-  .explosion-flash {
-    position: fixed;
-    inset: 0;
-    z-index: 100;
-    pointer-events: none;
-    background: radial-gradient(circle at 50% 50%, #ffffff 0%, #fff2b2 35%, #ff881a 72%, #b81d00 100%);
-    opacity: 0;
-  }
-  .explosion-flash.boom {
-    animation: flash-fade 2.1s cubic-bezier(0.12, 0.8, 0.25, 1) forwards;
-  }
-  @keyframes flash-fade {
-    0%   { opacity: 0; }
-    4%   { opacity: 1; }
-    24%  { opacity: 0.92; }
-    100% { opacity: 0; }
-  }
-
-  /* Bottom CS 1.6 Action Dock */
-  .hud-bottom {
-    position: relative;
-    z-index: 20;
-    width: 100%;
-    max-width: 720px;
-    padding: 6px 14px 16px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .action-bar {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 8px;
-    background: var(--hud-bg);
-    border: 1px solid var(--hud-border);
-    padding: 8px 12px;
-    border-radius: 3px;
-    box-shadow: 0 6px 22px rgba(0,0,0,0.55);
-    backdrop-filter: blur(4px);
-  }
-
-  .action-btn {
-    appearance: none;
-    font-family: inherit;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.9px;
-    text-transform: uppercase;
-    padding: 8px 14px;
-    border-radius: 2px;
-    cursor: pointer;
-    border: 1px solid rgba(255, 176, 0, 0.48);
-    background: rgba(255, 176, 0, 0.12);
-    color: var(--hud-amber);
-    transition: all 0.12s ease;
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-  }
-  .action-btn:hover:not(:disabled) {
-    background: rgba(255, 176, 0, 0.25);
-    border-color: var(--hud-amber);
-    color: #fff4d4;
-  }
-  .action-btn:active:not(:disabled) {
-    transform: translateY(1px);
-  }
-  .action-btn:disabled {
-    opacity: 0.35;
-    cursor: not-allowed;
-  }
-
-  .action-btn.defuse {
-    border-color: rgba(92, 198, 255, 0.6);
-    background: rgba(65, 175, 255, 0.14);
-    color: #93daff;
-  }
-  .action-btn.defuse:hover:not(:disabled),
-  .action-btn.defuse.holding {
-    background: rgba(65, 175, 255, 0.34);
-    border-color: #82d4ff;
-    color: #e8f8ff;
-    box-shadow: 0 0 14px rgba(80, 190, 255, 0.35);
   }
 
   /* CS 1.6 Resource Preloader Overlay */
@@ -1174,7 +60,7 @@
     align-items: center;
     justify-content: center;
     padding: 20px;
-    background: rgba(14, 15, 13, 0.94);
+    background: rgba(14, 15, 13, 0.96);
     backdrop-filter: blur(6px);
     transition: opacity 0.28s ease, visibility 0.28s ease;
   }
@@ -1184,13 +70,13 @@
     pointer-events: none;
   }
   .loader-dialog {
-    width: min(390px, 100%);
+    width: min(400px, 100%);
     background: linear-gradient(180deg, #353b31 0%, #262b23 100%);
     border: 1px solid #636e5c;
     box-shadow:
       inset 1px 1px 0 rgba(255, 255, 255, 0.14),
       inset -1px -1px 0 rgba(0, 0, 0, 0.65),
-      0 22px 54px rgba(0, 0, 0, 0.82);
+      0 22px 54px rgba(0, 0, 0, 0.84);
     border-radius: 3px;
     padding: 16px 18px 18px;
   }
@@ -1223,16 +109,15 @@
   .loader-fill {
     height: 100%;
     width: 0%;
-    background:
-      repeating-linear-gradient(
-        90deg,
-        #b88914 0px,
-        #d6a31d 8px,
-        #1e231b 8px,
-        #1e231b 10px
-      );
+    background: repeating-linear-gradient(
+      90deg,
+      #b88914 0px,
+      #d6a31d 8px,
+      #1e231b 8px,
+      #1e231b 10px
+    );
     box-shadow: 0 0 12px rgba(255, 176, 0, 0.35);
-    transition: width 0.12s linear;
+    transition: width 0.1s linear;
   }
   .loader-meta {
     display: flex;
@@ -1253,10 +138,302 @@
     font-variant-numeric: tabular-nums;
     color: rgba(255, 198, 92, 0.85);
   }
+
+  /* Top CS 1.6 HUD */
+  .hud-top {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 20;
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 12px 16px 4px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    pointer-events: none;
+  }
+  .hud-panel {
+    pointer-events: auto;
+    background: var(--hud-bg);
+    border: 1px solid var(--hud-border);
+    border-radius: 3px;
+    padding: 6px 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 176, 0, 0.08);
+    backdrop-filter: blur(4px);
+  }
+  .hud-title {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: var(--hud-amber);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-shadow: 0 0 8px rgba(255, 176, 0, 0.35);
+  }
+  .c4-hud-icon {
+    width: 14px;
+    height: 14px;
+    border-radius: 2px;
+    border: 1.5px solid var(--hud-amber);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .c4-hud-icon::after {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--hud-amber);
+    transition: background 0.08s, box-shadow 0.08s;
+  }
+  .c4-hud-icon.armed {
+    border-color: var(--hud-red);
+  }
+  .c4-hud-icon.armed::after {
+    background: #55110d;
+  }
+  .c4-hud-icon.armed.blink::after {
+    background: #ff2d1f;
+    box-shadow: 0 0 10px #ff2d1f, 0 0 16px #ff2d1f;
+  }
+  .c4-hud-icon.defused {
+    border-color: var(--hud-green);
+  }
+  .c4-hud-icon.defused::after {
+    background: var(--hud-green);
+    box-shadow: 0 0 8px var(--hud-green);
+  }
+
+  .hud-controls-top {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .hud-chip {
+    appearance: none;
+    background: rgba(255, 176, 0, 0.08);
+    border: 1px solid rgba(255, 176, 0, 0.3);
+    color: var(--hud-amber);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.7px;
+    padding: 5px 9px;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.12s ease;
+  }
+  .hud-chip:hover:not(:disabled) {
+    background: rgba(255, 176, 0, 0.2);
+    border-color: rgba(255, 176, 0, 0.65);
+  }
+  .hud-chip.active {
+    background: rgba(255, 176, 0, 0.28);
+    border-color: var(--hud-amber);
+    color: #fff3d1;
+    box-shadow: 0 0 10px rgba(255, 176, 0, 0.22);
+  }
+  .hud-chip.green.active {
+    background: rgba(140, 255, 75, 0.2);
+    border-color: var(--hud-green);
+    color: #dffec8;
+  }
+  .hud-chip:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  /* CS 1.6 Radio Center Announcement Banner */
+  .cs-banner {
+    position: fixed;
+    top: 72px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-8px);
+    z-index: 40;
+    pointer-events: none;
+    background: rgba(8, 10, 8, 0.84);
+    border: 1px solid rgba(255, 176, 0, 0.55);
+    color: #ffd366;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    padding: 8px 20px;
+    border-radius: 2px;
+    text-shadow: 0 0 10px rgba(255, 176, 0, 0.45);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.65);
+    opacity: 0;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    white-space: nowrap;
+  }
+  .cs-banner.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+  .cs-banner.ct-win {
+    border-color: rgba(120, 200, 255, 0.7);
+    color: #9ed8ff;
+    text-shadow: 0 0 12px rgba(100, 190, 255, 0.5);
+  }
+  .cs-banner.t-win {
+    border-color: rgba(255, 72, 48, 0.8);
+    color: #ff7a66;
+    text-shadow: 0 0 12px rgba(255, 65, 40, 0.6);
+  }
+
+  /* CS 1.6 Defuse Progress Bar */
+  .defuse-hud {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 45;
+    width: 280px;
+    background: rgba(8, 10, 8, 0.86);
+    border: 1px solid rgba(255, 176, 0, 0.65);
+    padding: 12px 14px;
+    border-radius: 2px;
+    box-shadow: 0 10px 36px rgba(0, 0, 0, 0.75);
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.12s ease;
+  }
+  .defuse-hud.active {
+    opacity: 1;
+    visibility: visible;
+  }
+  .defuse-hud-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--hud-amber);
+    margin-bottom: 7px;
+    letter-spacing: 0.8px;
+  }
+  .defuse-bar-track {
+    width: 100%;
+    height: 14px;
+    background: rgba(255, 176, 0, 0.12);
+    border: 1px solid rgba(255, 176, 0, 0.45);
+    padding: 2px;
+  }
+  .defuse-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #e08d00, #ffc933);
+    box-shadow: 0 0 10px rgba(255, 176, 0, 0.55);
+  }
+
+  /* Detonation White-Orange Flash Overlay */
+  .explosion-flash {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    pointer-events: none;
+    background: radial-gradient(circle at 50% 50%, #ffffff 0%, #fff2b2 35%, #ff881a 72%, #b81d00 100%);
+    opacity: 0;
+  }
+  .explosion-flash.boom {
+    animation: flash-fade 2.0s cubic-bezier(0.12, 0.8, 0.25, 1) forwards;
+  }
+  @keyframes flash-fade {
+    0%   { opacity: 0; }
+    4%   { opacity: 0.96; }
+    22%  { opacity: 0.82; }
+    100% { opacity: 0; }
+  }
+
+  /* Bottom CS 1.6 Action Dock */
+  .hud-bottom {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 20;
+    padding: 6px 14px 16px;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+  }
+  .action-bar {
+    pointer-events: auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    background: var(--hud-bg);
+    border: 1px solid var(--hud-border);
+    padding: 8px 12px;
+    border-radius: 3px;
+    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(4px);
+  }
+  .action-btn {
+    appearance: none;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.9px;
+    text-transform: uppercase;
+    padding: 8px 14px;
+    border-radius: 2px;
+    cursor: pointer;
+    border: 1px solid rgba(255, 176, 0, 0.48);
+    background: rgba(255, 176, 0, 0.12);
+    color: var(--hud-amber);
+    transition: all 0.12s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .action-btn:hover:not(:disabled) {
+    background: rgba(255, 176, 0, 0.25);
+    border-color: var(--hud-amber);
+    color: #fff4d4;
+  }
+  .action-btn:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+  .action-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+  .action-btn.defuse {
+    border-color: rgba(92, 198, 255, 0.6);
+    background: rgba(65, 175, 255, 0.14);
+    color: #93daff;
+  }
+  .action-btn.defuse:hover:not(:disabled),
+  .action-btn.defuse.holding {
+    background: rgba(65, 175, 255, 0.34);
+    border-color: #82d4ff;
+    color: #e8f8ff;
+    box-shadow: 0 0 14px rgba(80, 190, 255, 0.35);
+  }
+
+  @media (max-width: 560px) {
+    .hud-top { padding: 8px 10px 4px; gap: 6px; }
+    .hud-panel { padding: 5px 8px; gap: 8px; }
+    .hud-title { font-size: 11px; }
+    .hud-chip { font-size: 10px; padding: 4px 7px; }
+    .action-btn { font-size: 11px; padding: 7px 10px; }
+  }
 </style>
 </head>
 <body>
-  <!-- CS 1.6 Loading Screen Overlay -->
+  <!-- CS 1.6 Resource Preloader Overlay -->
   <div class="loader-overlay" id="loaderOverlay" role="status" aria-live="polite">
     <div class="loader-dialog">
       <div class="loader-header">
@@ -1268,14 +445,13 @@
       </div>
       <div class="loader-meta">
         <span class="loader-file" id="loaderStatus">Initializing...</span>
-        <span class="loader-bytes" id="loaderBytes">0 / 249 KB</span>
+        <span class="loader-bytes" id="loaderBytes">0 / 921 KB</span>
       </div>
     </div>
   </div>
 
-  <div class="ground-overlay"></div>
-  <div class="bombsite-stencil">A<span>BOMBSITE</span></div>
-  <div class="ambient-led-spill" id="ambientSpill"></div>
+  <!-- Three.js 3D WebGL Viewport -->
+  <div id="sceneContainer"></div>
   <div class="explosion-flash" id="explosionFlash"></div>
 
   <!-- Top CS 1.6 HUD -->
@@ -1310,231 +486,11 @@
     </div>
   </div>
 
-  <!-- Center C4 Physical Device -->
-  <main class="stage">
-    <div class="blast-fx" id="blastFx" aria-hidden="true">
-      <div class="blast-scorch"></div>
-      <div class="blast-smoke"></div>
-      <div class="blast-ring"></div>
-    </div>
-    <div class="c4-rig" id="c4Rig">
-      <div class="c4-ground-shadow"></div>
-
-      <!-- Back Layer SVG: Blasting caps & Top Wires (Red, Black, Yellow) -->
-      <svg class="wires-back-svg" viewBox="0 0 396 572" aria-hidden="true">
-        <defs>
-          <filter id="wireShadow" x="-20%" y="-20%" width="140%" height="140%">
-            <feDropShadow dx="2" dy="4" stdDeviation="2.5" flood-color="#000" flood-opacity="0.55" />
-          </filter>
-        </defs>
-
-        <!-- Blasting Cap Plugs inserted into top of C4 bricks -->
-        <g fill="#222528" stroke="#454a50" stroke-width="1">
-          <rect x="108" y="37" width="12" height="19" rx="3" transform="rotate(-6 114 46)" />
-          <rect x="218" y="37" width="12" height="19" rx="3" transform="rotate(3 224 46)" />
-          <rect x="302" y="39" width="12" height="19" rx="3" transform="rotate(8 308 48)" />
-        </g>
-
-        <!-- Yellow wire looping on top-right down to lower right -->
-        <path d="M 308 40 C 316 8, 366 12, 376 74 C 386 138, 386 220, 368 294 C 354 348, 336 368, 306 378"
-              fill="none" stroke="#c89e18" stroke-width="4.5" stroke-linecap="round" filter="url(#wireShadow)" />
-        <path d="M 308 40 C 316 8, 366 12, 376 74 C 386 138, 386 220, 368 294 C 354 348, 336 368, 306 378"
-              fill="none" stroke="#f0cd4a" stroke-width="1.3" stroke-linecap="round" opacity="0.65" />
-
-        <!-- Black wire from middle cap looping right and down -->
-        <path d="M 224 39 C 232 6, 302 2, 344 58 C 380 108, 386 196, 362 246"
-              fill="none" stroke="#181a1d" stroke-width="5" stroke-linecap="round" filter="url(#wireShadow)" />
-        <path d="M 224 39 C 232 6, 302 2, 344 58 C 380 108, 386 196, 362 246"
-              fill="none" stroke="#4d535b" stroke-width="1.2" stroke-linecap="round" opacity="0.55" />
-
-        <!-- Red wire from top-left cap looping across top -->
-        <path d="M 114 39 C 118 4, 212 12, 290 42 C 334 59, 362 74, 378 86"
-              fill="none" stroke="#b9201c" stroke-width="5" stroke-linecap="round" filter="url(#wireShadow)" />
-        <path d="M 114 39 C 118 4, 212 12, 290 42 C 334 59, 362 74, 378 86"
-              fill="none" stroke="#f05a52" stroke-width="1.4" stroke-linecap="round" opacity="0.65" />
-
-        <!-- Left side wires looping from top-left blasting cap down to electrical tape strip -->
-        <path d="M 110 42 C 74 28, 16 54, 32 108"
-              fill="none" stroke="#b9201c" stroke-width="4.5" stroke-linecap="round" filter="url(#wireShadow)" />
-        <path d="M 110 42 C 74 28, 16 54, 32 108"
-              fill="none" stroke="#f15b53" stroke-width="1.2" stroke-linecap="round" opacity="0.6" />
-
-        <path d="M 114 45 C 82 38, 36 62, 48 112"
-              fill="none" stroke="#181a1e" stroke-width="4" stroke-linecap="round" filter="url(#wireShadow)" />
-        <path d="M 114 45 C 82 38, 36 62, 48 112"
-              fill="none" stroke="#4d535c" stroke-width="1" stroke-linecap="round" opacity="0.5" />
-      </svg>
-
-      <!-- Small black electrical tape holding left wire -->
-      <div class="wire-tape-strip"></div>
-
-      <!-- Three Bundled Tan/Beige C4 Putty Bricks -->
-      <div class="c4-body" id="c4Body">
-        <div class="c4-brick">
-          <div class="brick-stencil">M112 DEMOLITION CHARGE<br>COMPOSITION C-4 // 1.25 LB</div>
-        </div>
-        <div class="c4-brick"></div>
-        <div class="c4-brick"></div>
-      </div>
-
-      <!-- Upper & Lower Grey Duct Tape Straps -->
-      <div class="duct-tape upper"></div>
-      <div class="duct-tape lower"></div>
-
-      <!-- Mid-layer SVG: Authentic Flat Grey/White Ribbon Cables with Red Pin-1 Stripe -->
-      <svg class="ribbons-svg" viewBox="0 0 396 572" aria-hidden="true">
-        <defs>
-          <filter id="ribbonShadow" x="-15%" y="-15%" width="135%" height="135%">
-            <feDropShadow dx="2" dy="6" stdDeviation="3.5" flood-color="#000" flood-opacity="0.48" />
-          </filter>
-        </defs>
-
-        <!-- RIGHT RIBBON CABLE: From LCD IDC connector down right side & curving under bottom-right of keypad -->
-        <g filter="url(#ribbonShadow)">
-          <!-- Base white/silver ribbon band -->
-          <path d="M 304 184 C 344 234, 376 306, 366 392 C 358 454, 316 488, 250 472 C 218 464, 196 452, 178 446"
-                fill="none" stroke="#d9dce0" stroke-width="38" stroke-linecap="butt" />
-          <!-- Subtle inner shading -->
-          <path d="M 304 184 C 344 234, 376 306, 366 392 C 358 454, 316 488, 250 472 C 218 464, 196 452, 178 446"
-                fill="none" stroke="#eef1f4" stroke-width="32" stroke-linecap="butt" />
-          <!-- Parallel conductor grooves -->
-          <path d="M 304 184 C 344 234, 376 306, 366 392 C 358 454, 316 488, 250 472 C 218 464, 196 452, 178 446"
-                fill="none" stroke="#9aa1a9" stroke-width="26" stroke-dasharray="1 0" opacity="0.22" />
-          <path d="M 304 184 C 344 234, 376 306, 366 392 C 358 454, 316 488, 250 472 C 218 464, 196 452, 178 446"
-                fill="none" stroke="#7d858e" stroke-width="18" opacity="0.16" />
-          <path d="M 304 184 C 344 234, 376 306, 366 392 C 358 454, 316 488, 250 472 C 218 464, 196 452, 178 446"
-                fill="none" stroke="#f8fafc" stroke-width="10" opacity="0.32" />
-          <path d="M 304 184 C 344 234, 376 306, 366 392 C 358 454, 316 488, 250 472 C 218 464, 196 452, 178 446"
-                fill="none" stroke="#808892" stroke-width="2" opacity="0.45" />
-          <!-- Pin-1 Red Edge Stripe -->
-          <path d="M 322 180 C 362 232, 395 306, 385 394 C 376 462, 326 506, 246 489 C 214 481, 192 468, 174 462"
-                fill="none" stroke="#d4352f" stroke-width="3.2" opacity="0.88" />
-        </g>
-
-        <!-- LEFT RIBBON CABLE: From Left IDC header looping out left & tucking back under keypad -->
-        <g filter="url(#ribbonShadow)">
-          <path d="M 68 258 C 24 246, 4 274, 12 316 C 18 352, 42 372, 74 378"
-                fill="none" stroke="#d8dce0" stroke-width="34" stroke-linecap="butt" />
-          <path d="M 68 258 C 24 246, 4 274, 12 316 C 18 352, 42 372, 74 378"
-                fill="none" stroke="#eef0f3" stroke-width="28" stroke-linecap="butt" />
-          <path d="M 68 258 C 24 246, 4 274, 12 316 C 18 352, 42 372, 74 378"
-                fill="none" stroke="#858d96" stroke-width="20" opacity="0.18" />
-          <path d="M 68 258 C 24 246, 4 274, 12 316 C 18 352, 42 372, 74 378"
-                fill="none" stroke="#f7f9fb" stroke-width="10" opacity="0.35" />
-          <path d="M 68 258 C 24 246, 4 274, 12 316 C 18 352, 42 372, 74 378"
-                fill="none" stroke="#7d858e" stroke-width="2" opacity="0.45" />
-          <!-- Pin-1 Red Edge Stripe -->
-          <path d="M 70 242 C 20 228, -11 264, -3 318 C 3 360, 34 387, 72 394"
-                fill="none" stroke="#d4352f" stroke-width="3" opacity="0.86" />
-        </g>
-      </svg>
-
-      <!-- Front SVG Layer: Red & Black Jumper Wires plugged directly into white JST connectors -->
-      <svg class="wires-front-svg" viewBox="0 0 396 572" aria-hidden="true">
-        <g filter="url(#wireShadow)">
-          <!-- Red power lead curving from left electrical tape into JST plug 1 -->
-          <path d="M 32 108 C 46 144, 62 184, 87 229" fill="none" stroke="#cc231e" stroke-width="4.2" stroke-linecap="round" />
-          <path d="M 32 108 C 46 144, 62 184, 87 229" fill="none" stroke="#f66c65" stroke-width="1.2" stroke-linecap="round" opacity="0.65" />
-          <!-- Black ground lead paired alongside red lead into JST plug 1 -->
-          <path d="M 48 112 C 60 150, 72 188, 94 229" fill="none" stroke="#181a1e" stroke-width="3.8" stroke-linecap="round" />
-          <path d="M 48 112 C 60 150, 72 188, 94 229" fill="none" stroke="#545b64" stroke-width="1" stroke-linecap="round" opacity="0.55" />
-        </g>
-      </svg>
-
-      <!-- Upper 16x2 Green Backlit LCD PCB Module -->
-      <section class="lcd-module" aria-label="C4 LCD Display">
-        <span class="pcb-hole tl"></span>
-        <span class="pcb-hole tr"></span>
-        <span class="pcb-hole bl"></span>
-        <span class="pcb-hole br"></span>
-
-        <div class="lcd-bezel">
-          <div class="lcd-glass-well backlight-on" id="lcdWell">
-            <canvas id="lcdCanvas" width="384" height="96"></canvas>
-          </div>
-        </div>
-
-        <div class="lcd-solder-pins" aria-hidden="true">
-          <span class="lcd-solder-pin"></span>
-          <span class="lcd-solder-pin"></span>
-          <span class="lcd-solder-pin"></span>
-          <span class="lcd-solder-pin"></span>
-          <span class="lcd-solder-pin"></span>
-          <span class="lcd-solder-pin"></span>
-          <span class="lcd-solder-pin"></span>
-          <span class="lcd-solder-pin"></span>
-          <span class="lcd-solder-pin"></span>
-          <span class="lcd-solder-pin"></span>
-          <span class="lcd-solder-pin"></span>
-          <span class="lcd-solder-pin"></span>
-        </div>
-        <div class="lcd-idc-header" aria-hidden="true"></div>
-      </section>
-
-      <!-- Lower Keypad Green PCB, LED, 3 Capacitors & 3x4 Matrix Keypad -->
-      <section class="keypad-pcb" aria-label="C4 Keypad Assembly">
-        <div class="left-idc-header" aria-hidden="true"></div>
-
-        <!-- Top Components Row -->
-        <div class="pcb-top-components">
-          <div class="jst-group" aria-hidden="true">
-            <div class="jst-plug"></div>
-            <div class="jst-plug"></div>
-          </div>
-
-          <div class="bomb-led-wrap" title="C4 Indicator LED">
-            <div class="bomb-led" id="bombLed"></div>
-          </div>
-
-          <div class="cap-row" aria-hidden="true">
-            <div class="capacitor"></div>
-            <div class="capacitor"></div>
-            <div class="capacitor"></div>
-          </div>
-        </div>
-
-        <!-- 3x4 Tactile Keypad -->
-        <div class="keypad-housing">
-          <span class="kp-screw tl"></span>
-          <span class="kp-screw tr"></span>
-          <span class="kp-screw bl"></span>
-          <span class="kp-screw br"></span>
-
-          <div class="keypad-grid" id="keypadGrid">
-            <button class="kp-btn" data-key="1">1</button>
-            <button class="kp-btn" data-key="2">2</button>
-            <button class="kp-btn" data-key="3">3</button>
-            <button class="kp-btn" data-key="4">4</button>
-            <button class="kp-btn" data-key="5">5</button>
-            <button class="kp-btn" data-key="6">6</button>
-            <button class="kp-btn" data-key="7">7</button>
-            <button class="kp-btn" data-key="8">8</button>
-            <button class="kp-btn" data-key="9">9</button>
-            <button class="kp-btn" data-key="*" title="Clear Input">*</button>
-            <button class="kp-btn" data-key="0">0</button>
-            <button class="kp-btn" data-key="#" title="Enter">#</button>
-          </div>
-        </div>
-
-        <!-- Bottom Solder Pads -->
-        <div class="kp-bottom-pads" aria-hidden="true">
-          <span class="kp-pad"></span>
-          <span class="kp-pad"></span>
-          <span class="kp-pad"></span>
-          <span class="kp-pad"></span>
-          <span class="kp-pad"></span>
-          <span class="kp-pad"></span>
-          <span class="kp-pad"></span>
-          <span class="kp-pad"></span>
-        </div>
-      </section>
-    </div>
-  </main>
-
   <!-- Bottom CS 1.6 Controls -->
   <footer class="hud-bottom">
     <div class="action-bar">
       <button class="action-btn defuse" id="defuseBtn" disabled>⛨ HOLD TO DEFUSE (E)</button>
+      <button class="action-btn" id="resetViewBtn" title="Reset 3D Camera Angle">⌖ RESET VIEW</button>
       <button class="action-btn" id="resetBtn">↺ RESET ROUND</button>
     </div>
   </footer>
@@ -1544,7 +500,136 @@
   'use strict';
 
   /* =========================================================================
-   * 1. AUTHENTIC HD44780 16x2 DOT-MATRIX LCD RENDERER (5x8 Pixel Bitmap Font)
+   * 1. STREAMING RESOURCE PRELOADER (Three.js + All 7 Audio MP3s)
+   * ========================================================================= */
+  const RESOURCE_MANIFEST = [
+    { key: 'three',         type: 'js',    url: './lib/three.module.min.js', approxBytes: 687458 },
+    { key: 'pickup',        type: 'audio', url: './audio/weapon-pickup.mp3', volume: 0.85, approxBytes: 3153 },
+    { key: 'beep',          type: 'audio', url: './audio/beep.mp3',          volume: 0.92, approxBytes: 8448 },
+    { key: 'bombPlanted',   type: 'audio', url: './audio/bomb-planted.mp3',  volume: 0.95, approxBytes: 36345 },
+    { key: 'bombDefused',   type: 'audio', url: './audio/bomb-defused.mp3',  volume: 0.95, approxBytes: 29996 },
+    { key: 'ctWin',         type: 'audio', url: './audio/ct-win.mp3',        volume: 0.95, approxBytes: 31532 },
+    { key: 'terroristsWin', type: 'audio', url: './audio/terrorists-win.mp3',volume: 0.95, approxBytes: 26924 },
+    { key: 'explosion',     type: 'audio', url: './audio/explosion.mp3',     volume: 1.00, approxBytes: 119040 },
+  ];
+
+  const audioElements = {};
+  const audioBlobUrls = {};
+  const audioRawBuffers = {};
+
+  const loaderOverlay = document.getElementById('loaderOverlay');
+  const loaderPct = document.getElementById('loaderPct');
+  const loaderFill = document.getElementById('loaderFill');
+  const loaderStatus = document.getElementById('loaderStatus');
+  const loaderBytes = document.getElementById('loaderBytes');
+
+  function formatKB(bytes) {
+    return `${Math.round(bytes / 1024)} KB`;
+  }
+
+  async function preloadAllResources() {
+    const progress = RESOURCE_MANIFEST.map((item) => ({
+      loaded: 0,
+      total: item.approxBytes,
+    }));
+
+    function updateProgressUI(statusText) {
+      let loadedSum = 0;
+      let totalSum = 0;
+      for (const p of progress) {
+        loadedSum += Math.min(p.loaded, p.total);
+        totalSum += p.total;
+      }
+      const pct = totalSum > 0 ? Math.min(100, Math.round((loadedSum / totalSum) * 100)) : 100;
+      loaderPct.textContent = `${pct}%`;
+      loaderFill.style.width = `${pct}%`;
+      loaderBytes.textContent = `${formatKB(loadedSum)} / ${formatKB(totalSum)}`;
+      if (statusText) loaderStatus.textContent = statusText;
+    }
+
+    updateProgressUI('Loading 3D engine & audio...');
+
+    let threeModuleUrl = './lib/three.module.min.js';
+
+    const fetchTasks = RESOURCE_MANIFEST.map(async (item, idx) => {
+      const label = item.url.split('/').pop();
+      try {
+        const res = await fetch(item.url, { cache: 'force-cache' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        const contentLength = Number(res.headers.get('content-length')) || 0;
+        if (contentLength > 0) progress[idx].total = contentLength;
+
+        let arrayBuf;
+        if (res.body && typeof res.body.getReader === 'function') {
+          const reader = res.body.getReader();
+          const chunks = [];
+          let received = 0;
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            if (value) {
+              chunks.push(value);
+              received += value.byteLength;
+              progress[idx].loaded = received;
+              if (received > progress[idx].total) progress[idx].total = received;
+              updateProgressUI(`Loading ${label}...`);
+            }
+          }
+          const combined = new Uint8Array(received);
+          let offset = 0;
+          for (const c of chunks) {
+            combined.set(c, offset);
+            offset += c.byteLength;
+          }
+          arrayBuf = combined.buffer;
+        } else {
+          arrayBuf = await res.arrayBuffer();
+          progress[idx].loaded = arrayBuf.byteLength;
+          progress[idx].total = Math.max(progress[idx].total, arrayBuf.byteLength);
+        }
+
+        if (item.type === 'js') {
+          threeModuleUrl = URL.createObjectURL(new Blob([arrayBuf], { type: 'text/javascript' }));
+        } else {
+          audioRawBuffers[item.key] = arrayBuf;
+          const blobUrl = URL.createObjectURL(new Blob([arrayBuf], { type: 'audio/mpeg' }));
+          audioBlobUrls[item.key] = blobUrl;
+          const audio = new Audio(blobUrl);
+          audio.preload = 'auto';
+          audio.volume = item.volume;
+          audioElements[item.key] = audio;
+        }
+
+        progress[idx].loaded = progress[idx].total;
+        updateProgressUI(`Loaded ${label}`);
+      } catch (_) {
+        if (item.type === 'audio') {
+          const audio = new Audio(item.url);
+          audio.preload = 'auto';
+          audio.volume = item.volume;
+          audioElements[item.key] = audio;
+          audioBlobUrls[item.key] = item.url;
+        }
+        progress[idx].loaded = progress[idx].total;
+        updateProgressUI(`Ready ${label}`);
+      }
+    });
+
+    const windowLoaded = new Promise((resolve) => {
+      if (document.readyState === 'complete') resolve();
+      else window.addEventListener('load', resolve, { once: true });
+    });
+
+    await Promise.all([...fetchTasks, windowLoaded]);
+    updateProgressUI('Initializing WebGL 3D C4...');
+    const THREE = await import(threeModuleUrl);
+    updateProgressUI('Ready');
+    return THREE;
+  }
+
+  /* =========================================================================
+   * 2. AUTHENTIC HD44780 16x2 DOT-MATRIX LCD CANVAS RENDERER
    * ========================================================================= */
   const FONT_5X8 = {
     ' ': [0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00],
@@ -1598,35 +683,42 @@
     '█': [0x1F,0x1F,0x1F,0x1F,0x1F,0x1F,0x1F,0x1F],
   };
 
-  const lcdCanvas = document.getElementById('lcdCanvas');
-  const ctx = lcdCanvas.getContext('2d');
+  const lcdCanvas = document.createElement('canvas');
+  lcdCanvas.width = 512;
+  lcdCanvas.height = 128;
+  const lcdCtx = lcdCanvas.getContext('2d');
+  let lastLcdKey = '';
 
-  function renderLCD(line1 = '', line2 = '', powered = true) {
+  function renderLCDCanvas(line1 = '', line2 = '') {
+    const key = `${line1}\n${line2}`;
+    if (key === lastLcdKey) return false;
+    lastLcdKey = key;
+
     const W = lcdCanvas.width;
     const H = lcdCanvas.height;
 
-    const grad = ctx.createRadialGradient(W * 0.5, H * 0.5, 16, W * 0.5, H * 0.5, W * 0.62);
-    if (powered) {
-      grad.addColorStop(0, '#c8f028');
-      grad.addColorStop(0.55, '#a9d81a');
-      grad.addColorStop(1, '#7fb010');
-    } else {
-      grad.addColorStop(0, '#5a6b35');
-      grad.addColorStop(1, '#435127');
-    }
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, W, H);
+    const grad = lcdCtx.createRadialGradient(W * 0.5, H * 0.5, 24, W * 0.5, H * 0.5, W * 0.62);
+    grad.addColorStop(0, '#ccf42a');
+    grad.addColorStop(0.55, '#aad818');
+    grad.addColorStop(1, '#79a80e');
+    lcdCtx.fillStyle = grad;
+    lcdCtx.fillRect(0, 0, W, H);
+
+    // Inner recessed LCD glass vignette
+    lcdCtx.strokeStyle = 'rgba(20, 32, 4, 0.35)';
+    lcdCtx.lineWidth = 8;
+    lcdCtx.strokeRect(0, 0, W, H);
 
     const cols = 16;
     const rows = 2;
-    const padX = 14;
-    const padY = 10;
+    const padX = 20;
+    const padY = 14;
     const cellW = (W - padX * 2) / cols;
     const cellH = (H - padY * 2) / rows;
-    const dotW = 3.2;
-    const dotH = 3.3;
-    const gapX = 0.7;
-    const gapY = 0.7;
+    const dotW = 4.2;
+    const dotH = 4.3;
+    const gapX = 0.9;
+    const gapY = 0.9;
 
     const lines = [
       String(line1).toUpperCase().padEnd(16, ' ').slice(0, 16),
@@ -1636,9 +728,9 @@
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
         const ch = lines[r][c];
-        const glyph = powered ? (FONT_5X8[ch] || FONT_5X8[' ']) : FONT_5X8[' '];
-        const ox = padX + c * cellW + 1.5;
-        const oy = padY + r * cellH + 2;
+        const glyph = FONT_5X8[ch] || FONT_5X8[' '];
+        const ox = padX + c * cellW + 2;
+        const oy = padY + r * cellH + 3;
 
         for (let py = 0; py < 8; py++) {
           const rowBits = glyph[py];
@@ -1647,149 +739,31 @@
             const x = ox + px * (dotW + gapX);
             const y = oy + py * (dotH + gapY);
 
-            if (lit && powered) {
-              ctx.fillStyle = 'rgba(42, 62, 6, 0.24)';
-              ctx.fillRect(x + 1.3, y + 1.4, dotW, dotH);
-              ctx.fillStyle = '#1f2e07';
-              ctx.fillRect(x, y, dotW, dotH);
+            if (lit) {
+              lcdCtx.fillStyle = 'rgba(42, 64, 6, 0.25)';
+              lcdCtx.fillRect(x + 1.6, y + 1.8, dotW, dotH);
+              lcdCtx.fillStyle = '#1b2905';
+              lcdCtx.fillRect(x, y, dotW, dotH);
             } else {
-              ctx.fillStyle = powered ? 'rgba(46, 68, 8, 0.085)' : 'rgba(20, 30, 6, 0.06)';
-              ctx.fillRect(x, y, dotW, dotH);
+              lcdCtx.fillStyle = 'rgba(42, 64, 8, 0.09)';
+              lcdCtx.fillRect(x, y, dotW, dotH);
             }
           }
         }
       }
     }
+    return true;
   }
 
   /* =========================================================================
-   * 2. STREAMING AUDIO RESOURCE PRELOADER & SOUND ENGINE
+   * 3. AUDIO ENGINE (Preloaded MP3s + Zero-Latency Web Audio Beep Buffer)
    * ========================================================================= */
-  const AUDIO_MANIFEST = [
-    { key: 'pickup',        url: './audio/weapon-pickup.mp3',  volume: 0.85, approxBytes: 3153 },
-    { key: 'beep',          url: './audio/beep.mp3',           volume: 0.92, approxBytes: 8448 },
-    { key: 'bombPlanted',   url: './audio/bomb-planted.mp3',   volume: 0.95, approxBytes: 36345 },
-    { key: 'bombDefused',   url: './audio/bomb-defused.mp3',   volume: 0.95, approxBytes: 29996 },
-    { key: 'ctWin',         url: './audio/ct-win.mp3',         volume: 0.95, approxBytes: 31532 },
-    { key: 'terroristsWin', url: './audio/terrorists-win.mp3', volume: 0.95, approxBytes: 26924 },
-    { key: 'explosion',     url: './audio/explosion.mp3',      volume: 1.00, approxBytes: 119040 },
-  ];
-
-  const audioElements = {};
-  const audioBlobUrls = {};
-  const audioRawBuffers = {};
-
   let audioCtx = null;
   let soundEnabled = true;
   let beepBuffer = null;
   let beepDecoding = false;
   let voiceChainTimeout = null;
   let pickupPlayed = false;
-
-  const loaderOverlay = document.getElementById('loaderOverlay');
-  const loaderPct = document.getElementById('loaderPct');
-  const loaderFill = document.getElementById('loaderFill');
-  const loaderStatus = document.getElementById('loaderStatus');
-  const loaderBytes = document.getElementById('loaderBytes');
-
-  function formatKB(bytes) {
-    return `${Math.round(bytes / 1024)} KB`;
-  }
-
-  async function preloadAllResources() {
-    const progress = AUDIO_MANIFEST.map((item) => ({
-      loaded: 0,
-      total: item.approxBytes,
-      done: false,
-    }));
-
-    function updateProgressUI(statusText) {
-      let loadedSum = 0;
-      let totalSum = 0;
-      for (const p of progress) {
-        loadedSum += Math.min(p.loaded, p.total);
-        totalSum += p.total;
-      }
-      const pct = totalSum > 0 ? Math.min(100, Math.round((loadedSum / totalSum) * 100)) : 100;
-      loaderPct.textContent = `${pct}%`;
-      loaderFill.style.width = `${pct}%`;
-      loaderBytes.textContent = `${formatKB(loadedSum)} / ${formatKB(totalSum)}`;
-      if (statusText) loaderStatus.textContent = statusText;
-    }
-
-    updateProgressUI('Fetching audio assets...');
-
-    const fetchTasks = AUDIO_MANIFEST.map(async (item, idx) => {
-      const label = item.url.split('/').pop();
-      try {
-        const res = await fetch(item.url, { cache: 'force-cache' });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-
-        const contentLength = Number(res.headers.get('content-length')) || 0;
-        if (contentLength > 0) progress[idx].total = contentLength;
-
-        let arrayBuf;
-        if (res.body && typeof res.body.getReader === 'function') {
-          const reader = res.body.getReader();
-          const chunks = [];
-          let received = 0;
-          while (true) {
-            const { done, value } = await reader.read();
-            if (done) break;
-            if (value) {
-              chunks.push(value);
-              received += value.byteLength;
-              progress[idx].loaded = received;
-              if (received > progress[idx].total) progress[idx].total = received;
-              updateProgressUI(`Loading ${label}...`);
-            }
-          }
-          const combined = new Uint8Array(received);
-          let offset = 0;
-          for (const c of chunks) {
-            combined.set(c, offset);
-            offset += c.byteLength;
-          }
-          arrayBuf = combined.buffer;
-        } else {
-          arrayBuf = await res.arrayBuffer();
-          progress[idx].loaded = arrayBuf.byteLength;
-          progress[idx].total = Math.max(progress[idx].total, arrayBuf.byteLength);
-        }
-
-        audioRawBuffers[item.key] = arrayBuf;
-        const blobUrl = URL.createObjectURL(new Blob([arrayBuf], { type: 'audio/mpeg' }));
-        audioBlobUrls[item.key] = blobUrl;
-
-        const audio = new Audio(blobUrl);
-        audio.preload = 'auto';
-        audio.volume = item.volume;
-        audioElements[item.key] = audio;
-
-        progress[idx].loaded = progress[idx].total;
-        progress[idx].done = true;
-        updateProgressUI(`Loaded ${label}`);
-      } catch (_) {
-        // Fallback for direct file:// opening where fetch may be restricted
-        const audio = new Audio(item.url);
-        audio.preload = 'auto';
-        audio.volume = item.volume;
-        audioElements[item.key] = audio;
-        audioBlobUrls[item.key] = item.url;
-        progress[idx].loaded = progress[idx].total;
-        progress[idx].done = true;
-        updateProgressUI(`Ready ${label}`);
-      }
-    });
-
-    const windowLoaded = new Promise((resolve) => {
-      if (document.readyState === 'complete') resolve();
-      else window.addEventListener('load', resolve, { once: true });
-    });
-
-    await Promise.all([...fetchTasks, windowLoaded]);
-    updateProgressUI('All resources ready');
-  }
 
   function loadBeepBuffer(ac) {
     if (!ac || beepBuffer || beepDecoding || !audioRawBuffers.beep) return;
@@ -1830,7 +804,7 @@
     } catch (_) {}
   }
 
-  function playPickupSound() {
+  function playPickupSoundOnBoot() {
     const pickupAudio = audioElements.pickup;
     if (!soundEnabled || pickupPlayed || !pickupAudio) return;
     pickupAudio.currentTime = 0;
@@ -1914,12 +888,6 @@
     } catch (_) {}
   }
 
-  // Keypad press uses beep.mp3
-  function playKeyClick() {
-    playC4Beep(0.85);
-  }
-
-  // Authentic C4 beep.mp3 (Web Audio buffer for zero-latency rapid beeps)
   function playC4Beep(volume = 0.92) {
     if (!soundEnabled) return;
     const ac = ensureAudio();
@@ -1942,7 +910,10 @@
     } catch (_) {}
   }
 
-  // Mechanical UI click
+  function playKeyClick() {
+    playC4Beep(0.85);
+  }
+
   function playSwitchClick() {
     const ac = ensureAudio();
     if (!ac) return;
@@ -1965,7 +936,6 @@
     src.start(now);
   }
 
-  // Error buzz on wrong 7-digit code
   function playErrorBuzz() {
     const ac = ensureAudio();
     if (!ac) return;
@@ -1989,7 +959,6 @@
     });
   }
 
-  // Defuse engage sound
   function playDefuseStart() {
     const ac = ensureAudio();
     if (!ac) return;
@@ -2008,7 +977,6 @@
     osc.stop(now + 0.085);
   }
 
-  // Explosion MP3
   function playExplosion() {
     const a = audioElements.explosion;
     if (!soundEnabled || !a) return;
@@ -2020,7 +988,7 @@
   }
 
   /* =========================================================================
-   * 3. C4 STATE MACHINE & INTERACTION LOGIC
+   * 4. C4 STATE & DOM HUD REFERENCES
    * ========================================================================= */
   const TARGET_CODE = '7355608';
 
@@ -2036,24 +1004,20 @@
     defuseDurationMs: 10000,
     armedEndTime: 0,
     nextBeepTime: 0,
-    ledTimeout: null,
+    ledOffAt: 0,
+    ledColorMode: 'off', // off | red | green
     bannerTimeout: null,
     respawnTimeout: null,
     errorUntil: 0,
-    rafId: null,
   };
 
-  // DOM References
-  const c4Rig = document.getElementById('c4Rig');
-  const c4Body = document.getElementById('c4Body');
-  const blastFx = document.getElementById('blastFx');
-  const bombLed = document.getElementById('bombLed');
-  const ambientSpill = document.getElementById('ambientSpill');
+  const sceneContainer = document.getElementById('sceneContainer');
   const explosionFlash = document.getElementById('explosionFlash');
   const hudIcon = document.getElementById('hudIcon');
   const hudStatusText = document.getElementById('hudStatusText');
   const csBanner = document.getElementById('csBanner');
   const defuseBtn = document.getElementById('defuseBtn');
+  const resetViewBtn = document.getElementById('resetViewBtn');
   const resetBtn = document.getElementById('resetBtn');
   const kitToggle = document.getElementById('kitToggle');
   const soundToggle = document.getElementById('soundToggle');
@@ -2062,7 +1026,6 @@
   const defuseRemain = document.getElementById('defuseRemain');
   const defuseBarFill = document.getElementById('defuseBarFill');
   const timerButtons = document.querySelectorAll('[data-timer]');
-  const keypadButtons = document.querySelectorAll('.kp-btn');
 
   function showBanner(text, variant = '') {
     csBanner.textContent = text;
@@ -2073,38 +1036,18 @@
     }, 3400);
   }
 
-  function flashLed(durationMs = 110, green = false) {
-    clearTimeout(state.ledTimeout);
-    if (green) {
-      bombLed.classList.remove('lit');
-      bombLed.classList.add('green-lit');
-      ambientSpill.classList.remove('lit');
-      return;
-    }
-    bombLed.classList.remove('green-lit');
-    bombLed.classList.add('lit');
-    ambientSpill.classList.add('lit');
-    hudIcon.classList.add('blink');
-
-    state.ledTimeout = setTimeout(() => {
-      bombLed.classList.remove('lit');
-      ambientSpill.classList.remove('lit');
-      hudIcon.classList.remove('blink');
-    }, durationMs);
-  }
-
-  function visualKeyPress(keyChar) {
-    const btn = document.querySelector(`.kp-btn[data-key="${CSS.escape(keyChar)}"]`);
-    if (!btn) return;
-    btn.classList.add('pressed');
-    setTimeout(() => btn.classList.remove('pressed'), 120);
+  function formatCountdown(ms) {
+    const clamped = Math.max(0, ms);
+    const totalSec = clamped / 1000;
+    const mins = Math.floor(totalSec / 60);
+    const secs = Math.floor(totalSec % 60);
+    const hundredths = Math.floor((clamped % 1000) / 10);
+    return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}.${String(hundredths).padStart(2, '0')}`;
   }
 
   function updateHUDControls() {
     const isArmed = state.mode === 'ARMED';
-
     defuseBtn.disabled = !state.ready || !isArmed;
-
     timerButtons.forEach((b) => {
       b.disabled = !state.ready || isArmed;
       b.classList.toggle('active', Number(b.dataset.timer) === state.totalSeconds);
@@ -2125,379 +1068,1626 @@
     }
   }
 
-  function formatCountdown(ms) {
-    const clamped = Math.max(0, ms);
-    const totalSec = clamped / 1000;
-    const mins = Math.floor(totalSec / 60);
-    const secs = Math.floor(totalSec % 60);
-    const hundredths = Math.floor((clamped % 1000) / 10);
-    return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}.${String(hundredths).padStart(2, '0')}`;
-  }
+  /* =========================================================================
+   * 5. THREE.JS 3D SCENE, PROCEDURAL PBR TEXTURES & CS 1.6 C4 MODEL
+   * ========================================================================= */
+  function buildThreeApp(THREE) {
+    // Renderer
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    sceneContainer.appendChild(renderer.domElement);
 
-  function drawCurrentLCD(now) {
-    if (now < state.errorUntil) {
-      renderLCD('  INVALID CODE  ', '  ACCESS DENIED ', true);
-      return;
+    // Scene & Dust2 atmosphere
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x1f1c18);
+    scene.fog = new THREE.FogExp2(0x1f1c18, 0.048);
+
+    // Camera
+    const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 80);
+
+    // Smooth Damped Orbit Camera Controller
+    const DEFAULT_ORBIT = {
+      theta: 0.08,
+      phi: 0.54,
+      radius: window.innerWidth < 560 ? 8.2 : 6.7,
+      target: new THREE.Vector3(0, 0.42, 0.1),
+    };
+    const orbit = {
+      theta: DEFAULT_ORBIT.theta,
+      phi: DEFAULT_ORBIT.phi,
+      radius: DEFAULT_ORBIT.radius,
+      targetTheta: DEFAULT_ORBIT.theta,
+      targetPhi: DEFAULT_ORBIT.phi,
+      targetRadius: DEFAULT_ORBIT.radius,
+      shakeIntensity: 0,
+    };
+
+    function resetCameraView() {
+      orbit.targetTheta = DEFAULT_ORBIT.theta;
+      orbit.targetPhi = DEFAULT_ORBIT.phi;
+      orbit.targetRadius = window.innerWidth < 560 ? 8.2 : 6.7;
     }
 
-    if (state.mode === 'STANDBY') {
-      const blink = Math.floor(now / 550) % 2 === 0;
-      renderLCD('    *******     ', blink ? '  ENTER CODE    ' : '  READY [CODE]  ', true);
-    } else if (state.mode === 'TYPING') {
-      const cursor = Math.floor(now / 360) % 2 === 0 ? '█' : '_';
-      const typed = state.inputBuffer;
-      const display = (typed + (typed.length < 7 ? cursor : '')).padEnd(7, ' ');
-      renderLCD(`    ${display}     `, '  ARMING CODE   ', true);
-    } else if (state.mode === 'ARMED') {
-      if (state.defusing) {
-        const elapsed = now - state.defuseStartTime;
-        const pct = Math.min(1, elapsed / state.defuseDurationMs);
-        const bars = Math.round(pct * 10);
-        const barStr = '[' + '█'.repeat(bars) + ' '.repeat(10 - bars) + ']';
-        renderLCD('  DEFUSING C4   ', `  ${barStr}  `, true);
-      } else {
-        const rem = Math.max(0, state.armedEndTime - now);
-        const timeStr = formatCountdown(rem);
-        const warn = rem < 10000 && Math.floor(now / 160) % 2 === 0;
-        renderLCD(warn ? '  ** 7355608 ** ' : '    7355608     ', `   T-${timeStr}   `, true);
+    // Lighting (Warm Dust2 sun + Sky bounce + Rim + Dynamic LED & Explosion lights)
+    const hemiLight = new THREE.HemisphereLight(0xfff3de, 0x3b3124, 0.92);
+    scene.add(hemiLight);
+
+    const sunLight = new THREE.DirectionalLight(0xfff1d6, 2.15);
+    sunLight.position.set(5.5, 10.5, 4.8);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.set(2048, 2048);
+    sunLight.shadow.camera.near = 1;
+    sunLight.shadow.camera.far = 28;
+    const d = 6.5;
+    sunLight.shadow.camera.left = -d;
+    sunLight.shadow.camera.right = d;
+    sunLight.shadow.camera.top = d;
+    sunLight.shadow.camera.bottom = -d;
+    sunLight.shadow.bias = -0.0005;
+    scene.add(sunLight);
+
+    const rimLight = new THREE.DirectionalLight(0x9ec4ff, 0.65);
+    rimLight.position.set(-6.0, 4.2, -6.5);
+    scene.add(rimLight);
+
+    // Dynamic explosion light
+    const blastLight = new THREE.PointLight(0xff7718, 0, 18, 1.5);
+    blastLight.position.set(0, 1.2, 0);
+    scene.add(blastLight);
+
+    /* ---- Procedural Canvas Textures ---- */
+    function makeNoisePixels(ctx, w, h, alpha = 0.08) {
+      const img = ctx.getImageData(0, 0, w, h);
+      const data = img.data;
+      for (let i = 0; i < data.length; i += 4) {
+        const v = (Math.random() - 0.5) * 255 * alpha;
+        data[i] = Math.max(0, Math.min(255, data[i] + v));
+        data[i + 1] = Math.max(0, Math.min(255, data[i + 1] + v));
+        data[i + 2] = Math.max(0, Math.min(255, data[i + 2] + v));
       }
-    } else if (state.mode === 'DEFUSED') {
-      renderLCD('  BOMB DEFUSED  ', '  SAFE // OK    ', true);
-    } else if (state.mode === 'DETONATED') {
-      renderLCD('  * DETONATED * ', '  SIGNAL LOST   ', true);
+      ctx.putImageData(img, 0, 0);
     }
-  }
 
-  function armBomb() {
-    const now = performance.now();
-    state.mode = 'ARMED';
-    state.remainingMs = state.totalSeconds * 1000;
-    state.armedEndTime = now + state.remainingMs;
-    state.nextBeepTime = now + 260;
+    // 1. Dust2 Bombsite A Concrete Floor Texture
+    function createFloorTexture() {
+      const c = document.createElement('canvas');
+      c.width = 1024;
+      c.height = 1024;
+      const g = c.getContext('2d');
 
-    playBombPlantedVoice();
-    showBanner('The bomb has been planted.');
-    updateHUDControls();
-  }
+      const bg = g.createRadialGradient(512, 512, 40, 512, 512, 620);
+      bg.addColorStop(0, '#5d5344');
+      bg.addColorStop(0.55, '#463e33');
+      bg.addColorStop(1, '#29241e');
+      g.fillStyle = bg;
+      g.fillRect(0, 0, 1024, 1024);
 
-  function respawnFreshC4() {
-    clearTimeout(state.respawnTimeout);
-    state.respawnTimeout = null;
-    stopDefusing();
-    clearTimeout(state.ledTimeout);
-
-    state.mode = 'STANDBY';
-    state.inputBuffer = '';
-    state.remainingMs = state.totalSeconds * 1000;
-    state.errorUntil = 0;
-
-    bombLed.classList.remove('lit', 'green-lit');
-    ambientSpill.classList.remove('lit');
-    c4Body.classList.remove('detonated');
-    c4Rig.classList.remove('exploded', 'detonate-shake', 'dropping-in');
-    explosionFlash.classList.remove('boom');
-    blastFx.classList.remove('boom');
-
-    // Force reflow so parts snap back to intact assembly before dropping in
-    void c4Rig.offsetWidth;
-    c4Rig.classList.add('dropping-in');
-
-    // Play weapon equipment pickup sound as the fresh C4 drops in
-    setTimeout(() => {
-      playWeaponEquipSound();
-    }, 110);
-
-    updateHUDControls();
-  }
-
-  function triggerDetonation() {
-    stopDefusing();
-    stopEmbeddedAudio();
-    clearTimeout(state.respawnTimeout);
-    state.mode = 'DETONATED';
-    state.remainingMs = 0;
-
-    playExplosion();
-    playTerroristsWinVoice(1500);
-    bombLed.classList.remove('lit', 'green-lit');
-    ambientSpill.classList.remove('lit');
-
-    explosionFlash.classList.remove('boom');
-    void explosionFlash.offsetWidth;
-    explosionFlash.classList.add('boom');
-
-    blastFx.classList.remove('boom');
-    void blastFx.offsetWidth;
-    blastFx.classList.add('boom');
-
-    c4Rig.classList.remove('dropping-in', 'detonate-shake', 'exploded');
-    void c4Rig.offsetWidth;
-    c4Rig.classList.add('exploded');
-
-    c4Body.classList.add('detonated');
-    showBanner('Terrorists Win! — Target Bombed', 't-win');
-    updateHUDControls();
-
-    // After parts blow away and announcement finishes, drop in a fresh C4
-    state.respawnTimeout = setTimeout(() => {
-      if (state.mode === 'DETONATED') {
-        respawnFreshC4();
+      // Subtle stone slab seams
+      g.strokeStyle = 'rgba(20, 16, 12, 0.35)';
+      g.lineWidth = 3;
+      for (let x = 0; x <= 1024; x += 256) {
+        g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 1024); g.stroke();
       }
-    }, 3600);
-  }
-
-  function completeDefuse() {
-    stopDefusing();
-    state.mode = 'DEFUSED';
-    flashLed(0, true);
-    playBombDefusedVoice();
-    showBanner('The bomb has been defused. — Counter-Terrorists Win!', 'ct-win');
-    updateHUDControls();
-  }
-
-  function startDefusing() {
-    if (!state.ready || state.mode !== 'ARMED' || state.defusing) return;
-    state.defusing = true;
-    state.defuseDurationMs = state.hasDefuseKit ? 5000 : 10000;
-    state.defuseStartTime = performance.now();
-    defuseBtn.classList.add('holding');
-    defuseHud.classList.add('active');
-    defuseLabel.textContent = state.hasDefuseKit ? 'DEFUSING (KIT)...' : 'DEFUSING BOMB...';
-    playDefuseStart();
-  }
-
-  function stopDefusing() {
-    if (!state.defusing) return;
-    state.defusing = false;
-    defuseBtn.classList.remove('holding');
-    defuseHud.classList.remove('active');
-    defuseBarFill.style.width = '0%';
-  }
-
-  function handleKeyInput(key) {
-    if (!state.ready || state.mode === 'DETONATED') return;
-    visualKeyPress(key);
-
-    if (state.mode === 'DEFUSED' || state.mode === 'ARMED') {
-      playKeyClick();
-      return;
-    }
-
-    if (key === '*') {
-      playKeyClick();
-      state.inputBuffer = '';
-      state.mode = 'STANDBY';
-      state.errorUntil = 0;
-      updateHUDControls();
-      return;
-    }
-
-    if (key === '#') {
-      playKeyClick();
-      return;
-    }
-
-    if (/^[0-9]$/.test(key)) {
-      playKeyClick();
-      state.errorUntil = 0;
-      if (state.mode === 'STANDBY') {
-        state.mode = 'TYPING';
-        state.inputBuffer = '';
+      for (let y = 0; y <= 1024; y += 256) {
+        g.beginPath(); g.moveTo(0, y); g.lineTo(1024, y); g.stroke();
       }
-      if (state.inputBuffer.length < 7) {
-        state.inputBuffer += key;
-        flashLed(45, false);
+
+      // Gritty dust patches
+      for (let i = 0; i < 240; i++) {
+        g.fillStyle = Math.random() > 0.5 ? 'rgba(180, 162, 130, 0.035)' : 'rgba(22, 18, 14, 0.06)';
+        g.beginPath();
+        g.arc(Math.random() * 1024, Math.random() * 1024, 8 + Math.random() * 44, 0, Math.PI * 2);
+        g.fill();
       }
-      if (state.inputBuffer.length === 7) {
-        if (state.inputBuffer === TARGET_CODE) {
-          armBomb();
-        } else {
-          playErrorBuzz();
-          state.errorUntil = performance.now() + 1250;
-          state.inputBuffer = '';
-          state.mode = 'STANDBY';
+
+      // Classic weathered red Bombsite "A" spray stencil near C4
+      g.save();
+      g.translate(310, 620);
+      g.rotate(-0.22);
+      g.fillStyle = 'rgba(176, 38, 28, 0.24)';
+      g.font = '900 180px Impact, Arial Black, sans-serif';
+      g.fillText('A', 0, 0);
+      g.font = '700 28px Courier New, monospace';
+      g.fillStyle = 'rgba(218, 194, 148, 0.16)';
+      g.fillText('BOMBSITE', 4, 34);
+      g.restore();
+
+      makeNoisePixels(g, 1024, 1024, 0.12);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = 8;
+      return tex;
+    }
+
+    // 2. Wrapped Tan C4 Brick Texture (with optional M112 stencil on left brick)
+    function createBrickTexture(withStencil) {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 512;
+      const g = c.getContext('2d');
+
+      const grad = g.createLinearGradient(0, 0, 512, 0);
+      grad.addColorStop(0, '#a69170');
+      grad.addColorStop(0.18, '#cab694');
+      grad.addColorStop(0.5, '#c2ad8a');
+      grad.addColorStop(0.84, '#b8a27f');
+      grad.addColorStop(1, '#927e5e');
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 512, 512);
+
+      // Wrapper seam lines at ends
+      g.fillStyle = 'rgba(72, 58, 38, 0.22)';
+      g.fillRect(0, 26, 512, 4);
+      g.fillRect(0, 476, 512, 4);
+
+      if (withStencil) {
+        g.save();
+        g.translate(145, 420);
+        g.rotate(-Math.PI / 2);
+        g.fillStyle = 'rgba(42, 36, 28, 0.56)';
+        g.font = '700 22px Arial, sans-serif';
+        g.fillText('M112 DEMOLITION CHARGE', 0, 0);
+        g.font = '700 18px Arial, sans-serif';
+        g.fillText('COMPOSITION C-4  //  1.25 LB', 0, 26);
+        g.restore();
+      }
+
+      makeNoisePixels(g, 512, 512, 0.08);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = 4;
+      return tex;
+    }
+
+    // 3. Matte Grey Duct Tape Weave Texture
+    function createDuctTapeTexture() {
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 256;
+      const g = c.getContext('2d');
+      g.fillStyle = '#7e848a';
+      g.fillRect(0, 0, 256, 256);
+
+      g.strokeStyle = 'rgba(255,255,255,0.06)';
+      g.lineWidth = 1;
+      for (let y = 0; y < 256; y += 4) {
+        g.beginPath(); g.moveTo(0, y); g.lineTo(256, y); g.stroke();
+      }
+      g.strokeStyle = 'rgba(0,0,0,0.07)';
+      for (let x = 0; x < 256; x += 6) {
+        g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 256); g.stroke();
+      }
+      makeNoisePixels(g, 256, 256, 0.07);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      return tex;
+    }
+
+    // 4. Green Fiberglass PCB Texture with Copper Traces
+    function createPCBTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 512;
+      const g = c.getContext('2d');
+      g.fillStyle = '#165e30';
+      g.fillRect(0, 0, 512, 512);
+
+      // Subtle copper traces beneath solder mask
+      g.strokeStyle = 'rgba(54, 152, 82, 0.36)';
+      g.lineWidth = 3;
+      for (let i = 0; i < 28; i++) {
+        const x = 24 + (i * 17) % 460;
+        const y = 24 + ((i * 53) % 420);
+        g.beginPath();
+        g.moveTo(x, y);
+        g.lineTo(x + 34, y);
+        g.lineTo(x + 54, y + 20);
+        g.lineTo(x + 54, y + 66);
+        g.stroke();
+      }
+      // Gold vias
+      for (let i = 0; i < 36; i++) {
+        const x = 28 + ((i * 71) % 456);
+        const y = 28 + ((i * 43) % 456);
+        g.fillStyle = '#c8b468';
+        g.beginPath(); g.arc(x, y, 4.2, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#0d2b16';
+        g.beginPath(); g.arc(x, y, 2, 0, Math.PI * 2); g.fill();
+      }
+      makeNoisePixels(g, 512, 512, 0.05);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    // 5. Brushed Aluminum Capacitor Top with Vent Cross
+    function createCapTopTexture() {
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 256;
+      const g = c.getContext('2d');
+      const rad = g.createRadialGradient(110, 104, 12, 128, 128, 128);
+      rad.addColorStop(0, '#f4f7fa');
+      rad.addColorStop(0.55, '#bcc4cc');
+      rad.addColorStop(0.88, '#88929b');
+      rad.addColorStop(1, '#12362e');
+      g.fillStyle = rad;
+      g.fillRect(0, 0, 256, 256);
+
+      g.strokeStyle = 'rgba(40, 46, 52, 0.62)';
+      g.lineWidth = 6;
+      g.beginPath();
+      g.moveTo(64, 64); g.lineTo(192, 192);
+      g.moveTo(192, 64); g.lineTo(64, 192);
+      g.stroke();
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    // 6. Ribbon Cable Texture (White/Grey Conductors + Red Pin-1 Stripe)
+    function createRibbonTexture() {
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 256;
+      const g = c.getContext('2d');
+      g.fillStyle = '#dde1e6';
+      g.fillRect(0, 0, 256, 256);
+
+      // Parallel conductor lines along U (width = V across ribbon)
+      const wires = 12;
+      for (let i = 0; i < wires; i++) {
+        const y = (i / wires) * 256;
+        g.fillStyle = 'rgba(85, 92, 102, 0.25)';
+        g.fillRect(0, y, 256, 3);
+        g.fillStyle = 'rgba(255, 255, 255, 0.45)';
+        g.fillRect(0, y + 6, 256, 5);
+      }
+      // Red Pin-1 Edge Stripe
+      g.fillStyle = '#d12c26';
+      g.fillRect(0, 0, 256, 22);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.ClampToEdgeWrapping;
+      return tex;
+    }
+
+    // 7. Individual 3D Keypad Button Cap Texture
+    function createKeyCapTexture(label) {
+      const c = document.createElement('canvas');
+      c.width = 160;
+      c.height = 160;
+      const g = c.getContext('2d');
+
+      const grad = g.createLinearGradient(0, 0, 0, 160);
+      grad.addColorStop(0, '#4d525a');
+      grad.addColorStop(0.5, '#373b42');
+      grad.addColorStop(1, '#26292e');
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 160, 160);
+
+      // Subtle inner edge bevel highlight
+      g.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+      g.lineWidth = 6;
+      g.strokeRect(5, 5, 150, 150);
+
+      // Crisp white legend
+      g.fillStyle = '#f2f5f8';
+      g.font = '800 84px Arial, Helvetica, sans-serif';
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.fillText(label, 80, 86);
+
+      makeNoisePixels(g, 160, 160, 0.05);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = 4;
+      return tex;
+    }
+
+    // 8. Soft Radial Scorch Mark Texture (shown on ground after detonation)
+    function createScorchTexture() {
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 256;
+      const g = c.getContext('2d');
+      const rad = g.createRadialGradient(128, 128, 8, 128, 128, 126);
+      rad.addColorStop(0, 'rgba(8, 6, 5, 0.92)');
+      rad.addColorStop(0.45, 'rgba(18, 14, 10, 0.62)');
+      rad.addColorStop(0.78, 'rgba(28, 22, 16, 0.18)');
+      rad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      g.fillStyle = rad;
+      g.fillRect(0, 0, 256, 256);
+      const tex = new THREE.CanvasTexture(c);
+      return tex;
+    }
+
+    // Floor Mesh
+    const floorGeo = new THREE.PlaneGeometry(38, 38);
+    const floorMat = new THREE.MeshStandardMaterial({
+      map: createFloorTexture(),
+      roughness: 0.92,
+      metalness: 0.04,
+    });
+    const floorMesh = new THREE.Mesh(floorGeo, floorMat);
+    floorMesh.rotation.x = -Math.PI / 2;
+    floorMesh.receiveShadow = true;
+    scene.add(floorMesh);
+
+    // Scorch Mark Mesh on floor
+    const scorchMat = new THREE.MeshBasicMaterial({
+      map: createScorchTexture(),
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+    });
+    const scorchMesh = new THREE.Mesh(new THREE.PlaneGeometry(6.8, 6.8), scorchMat);
+    scorchMesh.rotation.x = -Math.PI / 2;
+    scorchMesh.position.y = 0.008;
+    scene.add(scorchMesh);
+
+    /* ---- Helper: Rounded 3D Box Geometry for realistic C4 Putty Bricks ---- */
+    function createRoundedBrickGeometry(w, h, d, r = 0.08) {
+      const bevel = 0.055;
+      const innerW = w - bevel * 2;
+      const innerD = d - bevel * 2;
+      const shape = new THREE.Shape();
+      const hw = innerW / 2 - r;
+      const hd = innerD / 2 - r;
+      shape.moveTo(-hw, -hd - r);
+      shape.lineTo(hw, -hd - r);
+      shape.quadraticCurveTo(hw + r, -hd - r, hw + r, -hd);
+      shape.lineTo(hw + r, hd);
+      shape.quadraticCurveTo(hw + r, hd + r, hw, hd + r);
+      shape.lineTo(-hw, hd + r);
+      shape.quadraticCurveTo(-hw - r, hd + r, -hw - r, hd);
+      shape.lineTo(-hw - r, -hd);
+      shape.quadraticCurveTo(-hw - r, -hd - r, -hw, -hd - r);
+
+      const geo = new THREE.ExtrudeGeometry(shape, {
+        depth: h - bevel * 2,
+        bevelEnabled: true,
+        bevelThickness: bevel,
+        bevelSize: bevel,
+        bevelSegments: 3,
+      });
+      geo.rotateX(-Math.PI / 2);
+      geo.center();
+
+      // Normalize planar top-down UVs cleanly so stencil text maps accurately onto the top face
+      const pos = geo.attributes.position;
+      const uv = geo.attributes.uv;
+      for (let i = 0; i < pos.count; i++) {
+        const px = pos.getX(i);
+        const pz = pos.getZ(i);
+        uv.setXY(i, (px / w) + 0.5, 0.5 - (pz / d));
+      }
+      uv.needsUpdate = true;
+      return geo;
+    }
+
+    /* ---- Helper: Curved 3D Flat Ribbon Cable Geometry ---- */
+    function createRibbonGeometry(points, width = 0.34, segments = 40) {
+      const curve = new THREE.CatmullRomCurve3(points);
+      const pts = curve.getSpacedPoints(segments);
+      const positions = [];
+      const uvs = [];
+      const indices = [];
+
+      const up = new THREE.Vector3(0, 1, 0);
+      for (let i = 0; i <= segments; i++) {
+        const p = pts[i];
+        const t = i / segments;
+        const tangent = curve.getTangent(t).normalize();
+        const side = new THREE.Vector3().crossVectors(tangent, up);
+        if (side.lengthSq() < 0.001) side.set(1, 0, 0);
+        side.normalize().multiplyScalar(width * 0.5);
+
+        positions.push(p.x - side.x, p.y - side.y, p.z - side.z);
+        positions.push(p.x + side.x, p.y + side.y, p.z + side.z);
+        uvs.push(t * 2.5, 0);
+        uvs.push(t * 2.5, 1);
+
+        if (i < segments) {
+          const a = i * 2;
+          const b = a + 1;
+          const c = a + 2;
+          const dIdx = a + 3;
+          indices.push(a, b, c, b, dIdx, c);
         }
       }
-      updateHUDControls();
+
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+      geo.setIndex(indices);
+      geo.computeVertexNormals();
+      return geo;
     }
-  }
 
-  function resetRound() {
-    if (!state.ready) return;
-    const wasDetonated = state.mode === 'DETONATED';
-    clearTimeout(state.respawnTimeout);
-    state.respawnTimeout = null;
-    stopDefusing();
-    stopEmbeddedAudio();
-    clearTimeout(state.ledTimeout);
-    state.mode = 'STANDBY';
-    state.inputBuffer = '';
-    state.remainingMs = state.totalSeconds * 1000;
-    state.errorUntil = 0;
+    /* ---- Build the Complete CS 1.6 3D C4 Assembly ---- */
+    const c4Root = new THREE.Group();
+    scene.add(c4Root);
 
-    bombLed.classList.remove('lit', 'green-lit');
-    ambientSpill.classList.remove('lit');
-    c4Body.classList.remove('detonated');
-    c4Rig.classList.remove('exploded', 'detonate-shake', 'dropping-in');
-    explosionFlash.classList.remove('boom');
-    blastFx.classList.remove('boom');
-    csBanner.classList.remove('show');
+    // Every independent shatterable 3D part is registered here
+    const shatterParts = [];
+    const keypadButtonMeshes = [];
+    const keypadAnimMap = new Map(); // keyChar -> { mesh, baseY, pressOffset, targetOffset }
 
-    if (wasDetonated) {
-      void c4Rig.offsetWidth;
-      c4Rig.classList.add('dropping-in');
+    function registerPart(obj, mass = 1.0) {
+      obj.userData.restPos = obj.position.clone();
+      obj.userData.restQuat = obj.quaternion.clone();
+      obj.userData.restScale = obj.scale.clone();
+      obj.userData.vel = new THREE.Vector3();
+      obj.userData.angVel = new THREE.Vector3();
+      obj.userData.mass = mass;
+      shatterParts.push(obj);
+      return obj;
+    }
+
+    function enableShadows(obj) {
+      obj.traverse((child) => {
+        if (child.isMesh) {
+          child.castShadow = true;
+          child.receiveShadow = true;
+        }
+      });
+    }
+
+    // Shared Materials
+    const brickTexLeft = createBrickTexture(true);
+    const brickTexPlain = createBrickTexture(false);
+    const tapeTex = createDuctTapeTexture();
+    const pcbTex = createPCBTexture();
+    const capTopTex = createCapTopTexture();
+    const ribbonTex = createRibbonTexture();
+
+    const brickMatLeft = new THREE.MeshStandardMaterial({ map: brickTexLeft, roughness: 0.82, metalness: 0.03 });
+    const brickMatPlain = new THREE.MeshStandardMaterial({ map: brickTexPlain, roughness: 0.82, metalness: 0.03 });
+    const tapeMat = new THREE.MeshStandardMaterial({ map: tapeTex, roughness: 0.44, metalness: 0.22 });
+    const pcbMat = new THREE.MeshStandardMaterial({ map: pcbTex, roughness: 0.38, metalness: 0.16 });
+    const darkPlasticMat = new THREE.MeshStandardMaterial({ color: 0x202327, roughness: 0.56, metalness: 0.15 });
+    const metalDarkMat = new THREE.MeshStandardMaterial({ color: 0x282c32, roughness: 0.36, metalness: 0.72 });
+    const solderMat = new THREE.MeshStandardMaterial({ color: 0xd8dfe6, roughness: 0.22, metalness: 0.92 });
+    const goldMat = new THREE.MeshStandardMaterial({ color: 0xcfb45e, roughness: 0.3, metalness: 0.85 });
+    const whiteJstMat = new THREE.MeshStandardMaterial({ color: 0xebe7dc, roughness: 0.52, metalness: 0.05 });
+    const ribbonMat = new THREE.MeshStandardMaterial({
+      map: ribbonTex,
+      roughness: 0.55,
+      metalness: 0.08,
+      side: THREE.DoubleSide,
+    });
+
+    // A. Three Wrapped Tan C4 Putty Bricks
+    const brickGeo = createRoundedBrickGeometry(0.92, 0.78, 3.94, 0.08);
+    [-0.95, 0, 0.95].forEach((bx, idx) => {
+      const brick = new THREE.Mesh(brickGeo, idx === 0 ? brickMatLeft : brickMatPlain);
+      brick.position.set(bx, 0.39, 0);
+      enableShadows(brick);
+      c4Root.add(registerPart(brick, 1.8));
+    });
+
+    // B. Two Wraparound Grey Duct Tape Bands
+    const tapeGeo = new THREE.BoxGeometry(2.90, 0.82, 0.56);
+    [
+      { z: -0.68, rotY: 0.015 },
+      { z: 1.54, rotY: -0.018 },
+    ].forEach((cfg) => {
+      const tape = new THREE.Mesh(tapeGeo, tapeMat);
+      tape.position.set(0, 0.41, cfg.z);
+      tape.rotation.y = cfg.rotY;
+      enableShadows(tape);
+      c4Root.add(registerPart(tape, 0.9));
+    });
+
+    // C. Three Top Blasting Cap Plugs
+    const capPlugGeo = new THREE.CylinderGeometry(0.075, 0.085, 0.24, 14);
+    capPlugGeo.rotateX(Math.PI / 2);
+    [
+      { x: -0.82, rotY: 0.1 },
+      { x: 0.06, rotY: -0.05 },
+      { x: 0.88, rotY: -0.12 },
+    ].forEach((cfg) => {
+      const plug = new THREE.Mesh(capPlugGeo, metalDarkMat);
+      plug.position.set(cfg.x, 0.44, -2.02);
+      plug.rotation.y = cfg.rotY;
+      enableShadows(plug);
+      c4Root.add(registerPart(plug, 0.5));
+    });
+
+    // D. Curved 3D Insulated Wires (Red, Black, Yellow + Left Lead Pair + Electrical Tape)
+    function createWire(points, colorHex, radius = 0.036) {
+      const curve = new THREE.CatmullRomCurve3(points);
+      const geo = new THREE.TubeGeometry(curve, 28, radius, 10, false);
+      const mat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.36, metalness: 0.08 });
+      const mesh = new THREE.Mesh(geo, mat);
+      enableShadows(mesh);
+      return mesh;
+    }
+
+    // Top Red Wire arcing across top edge
+    c4Root.add(registerPart(createWire([
+      new THREE.Vector3(-0.82, 0.46, -2.10),
+      new THREE.Vector3(-0.55, 0.62, -2.42),
+      new THREE.Vector3(0.32, 0.66, -2.35),
+      new THREE.Vector3(1.18, 0.54, -2.06),
+      new THREE.Vector3(1.56, 0.46, -1.52),
+    ], 0xc4201a, 0.038), 0.45));
+
+    // Top Black Wire from center cap looping right
+    c4Root.add(registerPart(createWire([
+      new THREE.Vector3(0.06, 0.46, -2.10),
+      new THREE.Vector3(0.45, 0.72, -2.46),
+      new THREE.Vector3(1.26, 0.66, -2.05),
+      new THREE.Vector3(1.58, 0.52, -1.02),
+      new THREE.Vector3(1.48, 0.45, -0.15),
+    ], 0x16181c, 0.038), 0.45));
+
+    // Yellow Wire looping along outer right flank
+    c4Root.add(registerPart(createWire([
+      new THREE.Vector3(0.88, 0.46, -2.10),
+      new THREE.Vector3(1.42, 0.66, -2.26),
+      new THREE.Vector3(1.66, 0.52, -1.18),
+      new THREE.Vector3(1.62, 0.44, 0.25),
+      new THREE.Vector3(1.15, 0.62, 0.92),
+    ], 0xd4a619, 0.036), 0.45));
+
+    // Left Red & Black Power Leads curving from top-left cap into lower PCB JST headers
+    c4Root.add(registerPart(createWire([
+      new THREE.Vector3(-0.84, 0.46, -2.08),
+      new THREE.Vector3(-1.42, 0.64, -1.86),
+      new THREE.Vector3(-1.44, 0.86, -1.18),
+      new THREE.Vector3(-1.18, 0.94, -0.68),
+      new THREE.Vector3(-0.92, 0.94, -0.34),
+    ], 0xc8221c, 0.034), 0.45));
+
+    c4Root.add(registerPart(createWire([
+      new THREE.Vector3(-0.76, 0.46, -2.08),
+      new THREE.Vector3(-1.28, 0.66, -1.82),
+      new THREE.Vector3(-1.32, 0.86, -1.14),
+      new THREE.Vector3(-1.08, 0.94, -0.64),
+      new THREE.Vector3(-0.85, 0.94, -0.34),
+    ], 0x181a1f, 0.032), 0.45));
+
+    // Small black electrical tape holding left wire onto left brick
+    const wireTape = new THREE.Mesh(
+      new THREE.BoxGeometry(0.38, 0.04, 0.16),
+      new THREE.MeshStandardMaterial({ color: 0x181a1e, roughness: 0.45, metalness: 0.08 })
+    );
+    wireTape.position.set(-1.36, 0.83, -1.28);
+    wireTape.rotation.y = 0.34;
+    enableShadows(wireTape);
+    c4Root.add(registerPart(wireTape, 0.3));
+
+    // E. Upper Green 1602 LCD Module Assembly (PCB + Bezel + Live CanvasTexture LCD)
+    const lcdGroup = new THREE.Group();
+    lcdGroup.position.set(0.14, 0.86, -1.25);
+    lcdGroup.rotation.y = -0.025;
+
+    const lcdPcbMesh = new THREE.Mesh(new THREE.BoxGeometry(2.28, 0.07, 0.96), pcbMat);
+    lcdGroup.add(lcdPcbMesh);
+
+    // 4 Gold mounting holes at corners of LCD PCB
+    const holeGeo = new THREE.TorusGeometry(0.055, 0.018, 8, 16);
+    holeGeo.rotateX(Math.PI / 2);
+    [[-1.04, -0.39], [1.04, -0.39], [-1.04, 0.39], [1.04, 0.39]].forEach(([hx, hz]) => {
+      const ring = new THREE.Mesh(holeGeo, goldMat);
+      ring.position.set(hx, 0.04, hz);
+      lcdGroup.add(ring);
+    });
+
+    // 12 Silver solder pins along front-left edge of LCD PCB
+    const pinGeo = new THREE.SphereGeometry(0.028, 8, 8);
+    for (let i = 0; i < 12; i++) {
+      const pin = new THREE.Mesh(pinGeo, solderMat);
+      pin.position.set(-0.92 + i * 0.11, 0.04, 0.42);
+      lcdGroup.add(pin);
+    }
+
+    // Black IDC Ribbon Header under right side of LCD
+    const lcdIdc = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.13, 0.16), darkPlasticMat);
+    lcdIdc.position.set(0.72, 0.02, 0.48);
+    lcdGroup.add(lcdIdc);
+
+    // Dark Beveled Metal LCD Frame
+    const bezelMesh = new THREE.Mesh(new THREE.BoxGeometry(2.04, 0.12, 0.72), metalDarkMat);
+    bezelMesh.position.set(0, 0.085, -0.02);
+    lcdGroup.add(bezelMesh);
+
+    // Live 16x2 Yellow-Green Backlit LCD Screen Plane
+    renderLCDCanvas('    *******     ', '  LOADING...    ');
+    const lcdTexture = new THREE.CanvasTexture(lcdCanvas);
+    lcdTexture.colorSpace = THREE.SRGBColorSpace;
+    lcdTexture.anisotropy = 8;
+
+    const lcdScreenMat = new THREE.MeshStandardMaterial({
+      map: lcdTexture,
+      emissive: new THREE.Color(0x98dc12),
+      emissiveMap: lcdTexture,
+      emissiveIntensity: 0.62,
+      roughness: 0.22,
+      metalness: 0.05,
+    });
+    const lcdScreenMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.86, 0.54), lcdScreenMat);
+    lcdScreenMesh.rotation.x = -Math.PI / 2;
+    lcdScreenMesh.position.set(0, 0.148, -0.02);
+    lcdGroup.add(lcdScreenMesh);
+
+    enableShadows(lcdGroup);
+    c4Root.add(registerPart(lcdGroup, 1.0));
+
+    // F. Two Curved 3D Flat Ribbon Cables (Right & Left)
+    const rightRibbonMesh = new THREE.Mesh(
+      createRibbonGeometry([
+        new THREE.Vector3(0.86, 0.84, -0.74),
+        new THREE.Vector3(1.36, 0.90, -0.18),
+        new THREE.Vector3(1.62, 0.88, 0.62),
+        new THREE.Vector3(1.42, 0.84, 1.48),
+        new THREE.Vector3(0.68, 0.82, 1.62),
+      ], 0.36, 44),
+      ribbonMat
+    );
+    enableShadows(rightRibbonMesh);
+    c4Root.add(registerPart(rightRibbonMesh, 0.55));
+
+    const leftRibbonMesh = new THREE.Mesh(
+      createRibbonGeometry([
+        new THREE.Vector3(-1.18, 0.85, 0.04),
+        new THREE.Vector3(-1.66, 0.92, 0.18),
+        new THREE.Vector3(-1.72, 0.86, 0.68),
+        new THREE.Vector3(-1.46, 0.82, 1.08),
+        new THREE.Vector3(-1.02, 0.81, 1.12),
+      ], 0.32, 34),
+      ribbonMat
+    );
+    enableShadows(leftRibbonMesh);
+    c4Root.add(registerPart(leftRibbonMesh, 0.55));
+
+    // G. Lower Green Keypad PCB
+    const keypadPcbGroup = new THREE.Group();
+    keypadPcbGroup.position.set(-0.08, 0.86, 0.52);
+    keypadPcbGroup.rotation.y = -0.015;
+
+    const kpPcbMesh = new THREE.Mesh(new THREE.BoxGeometry(2.14, 0.07, 2.38), pcbMat);
+    keypadPcbGroup.add(kpPcbMesh);
+
+    // Left Black IDC Header
+    const leftIdc = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.14, 0.58), darkPlasticMat);
+    leftIdc.position.set(-1.10, 0.04, -0.48);
+    keypadPcbGroup.add(leftIdc);
+
+    // 8 Bottom Silver Solder Pads on Lower PCB
+    const padGeo = new THREE.CylinderGeometry(0.042, 0.042, 0.03, 12);
+    for (let i = 0; i < 8; i++) {
+      const pad = new THREE.Mesh(padGeo, solderMat);
+      pad.position.set(-0.74 + i * 0.21, 0.04, 1.09);
+      keypadPcbGroup.add(pad);
+    }
+    enableShadows(keypadPcbGroup);
+    c4Root.add(registerPart(keypadPcbGroup, 1.1));
+
+    // H. Two White JST Connectors (independent shatter parts on top-left of lower PCB)
+    [-0.90, -0.68].forEach((jx) => {
+      const jst = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.14, 0.16), whiteJstMat);
+      jst.position.set(jx, 0.965, -0.36);
+      enableShadows(jst);
+      c4Root.add(registerPart(jst, 0.35));
+    });
+
+    // I. Iconic 5mm Domed Red Blinking LED + Real PointLight
+    const ledGroup = new THREE.Group();
+    ledGroup.position.set(-0.36, 0.945, -0.37);
+
+    const ledBase = new THREE.Mesh(new THREE.CylinderGeometry(0.078, 0.088, 0.06, 16), darkPlasticMat);
+    ledGroup.add(ledBase);
+
+    const ledMat = new THREE.MeshStandardMaterial({
+      color: 0x6b0b0b,
+      emissive: new THREE.Color(0x000000),
+      emissiveIntensity: 0,
+      roughness: 0.15,
+      metalness: 0.1,
+    });
+    const ledDome = new THREE.Mesh(new THREE.SphereGeometry(0.072, 16, 12), ledMat);
+    ledDome.position.y = 0.05;
+    ledGroup.add(ledDome);
+
+    const ledPointLight = new THREE.PointLight(0xff1e0a, 0, 7.5, 1.6);
+    ledPointLight.position.set(0, 0.18, 0);
+    ledGroup.add(ledPointLight);
+
+    enableShadows(ledGroup);
+    c4Root.add(registerPart(ledGroup, 0.35));
+
+    // J. Three Tall Electrolytic Capacitors (Dark Teal Sleeve + Metallic Cross-Scored Top)
+    const capSideMat = new THREE.MeshStandardMaterial({ color: 0x16443a, roughness: 0.34, metalness: 0.38 });
+    const capTopMat = new THREE.MeshStandardMaterial({ map: capTopTex, roughness: 0.24, metalness: 0.85 });
+    const capGeo = new THREE.CylinderGeometry(0.132, 0.132, 0.34, 22);
+    [0.06, 0.37, 0.68].forEach((cx) => {
+      const cap = new THREE.Mesh(capGeo, [capSideMat, capTopMat, capSideMat]);
+      cap.position.set(cx, 1.065, -0.38);
+      enableShadows(cap);
+      c4Root.add(registerPart(cap, 0.45));
+    });
+
+    // K. 3x4 Tactile Matrix Keypad Housing + 12 Individual Raycastable 3D Buttons
+    const housingMesh = new THREE.Mesh(new THREE.BoxGeometry(1.88, 0.13, 1.76), darkPlasticMat);
+    housingMesh.position.set(-0.08, 0.96, 0.68);
+    housingMesh.rotation.y = -0.015;
+    enableShadows(housingMesh);
+    c4Root.add(registerPart(housingMesh, 0.95));
+
+    // 12 Individual Sculpted 3D Keys (each raycastable + independently shatterable!)
+    const KEY_LAYOUT = [
+      ['1', '2', '3'],
+      ['4', '5', '6'],
+      ['7', '8', '9'],
+      ['*', '0', '#'],
+    ];
+    const keySideMat = new THREE.MeshStandardMaterial({ color: 0x26292e, roughness: 0.55, metalness: 0.12 });
+    const keyGeo = new THREE.BoxGeometry(0.46, 0.11, 0.32);
+
+    KEY_LAYOUT.forEach((row, rIdx) => {
+      row.forEach((label, cIdx) => {
+        const capTex = createKeyCapTexture(label);
+        const capMat = new THREE.MeshStandardMaterial({
+          map: capTex,
+          roughness: 0.48,
+          metalness: 0.1,
+        });
+        const btnMesh = new THREE.Mesh(keyGeo, [
+          keySideMat, keySideMat, capMat, keySideMat, keySideMat, keySideMat,
+        ]);
+
+        const kx = -0.08 + (cIdx - 1) * 0.56;
+        const kz = 0.68 + (rIdx - 1.5) * 0.395;
+        const baseY = 1.065;
+        btnMesh.position.set(kx, baseY, kz);
+        btnMesh.rotation.y = -0.015;
+        btnMesh.userData.keyChar = label;
+        btnMesh.userData.capMat = capMat;
+
+        enableShadows(btnMesh);
+        c4Root.add(registerPart(btnMesh, 0.3));
+        keypadButtonMeshes.push(btnMesh);
+        keypadAnimMap.set(label, {
+          mesh: btnMesh,
+          baseY,
+          offset: 0,
+          targetOffset: 0,
+          releaseAt: 0,
+        });
+      });
+    });
+
+    /* ---- 3D Explosion FX: Fireball, Shockwave Ring, Smoke & 65 Ember Sparks ---- */
+    const fxGroup = new THREE.Group();
+    scene.add(fxGroup);
+
+    const fireballMat = new THREE.MeshBasicMaterial({
+      color: 0xffaa22,
+      transparent: true,
+      opacity: 0,
+    });
+    const fireballMesh = new THREE.Mesh(new THREE.SphereGeometry(0.65, 20, 16), fireballMat);
+    fireballMesh.position.set(0, 0.75, 0);
+    fxGroup.add(fireballMesh);
+
+    const ringMat = new THREE.MeshBasicMaterial({
+      color: 0xffcc55,
+      transparent: true,
+      opacity: 0,
+      side: THREE.DoubleSide,
+    });
+    const shockRingMesh = new THREE.Mesh(new THREE.RingGeometry(0.55, 0.85, 40), ringMat);
+    shockRingMesh.rotation.x = -Math.PI / 2;
+    shockRingMesh.position.set(0, 0.08, 0);
+    fxGroup.add(shockRingMesh);
+
+    const sparks = [];
+    const sparkGeo = new THREE.BoxGeometry(0.08, 0.08, 0.22);
+    for (let i = 0; i < 65; i++) {
+      const col = i % 3 === 0 ? 0xfff0a0 : (i % 3 === 1 ? 0xff7a18 : 0xff3b08);
+      const mat = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0 });
+      const m = new THREE.Mesh(sparkGeo, mat);
+      m.visible = false;
+      fxGroup.add(m);
+      sparks.push({
+        mesh: m,
+        mat,
+        vel: new THREE.Vector3(),
+        life: 0,
+        maxLife: 1,
+      });
+    }
+
+    const smokePuffs = [];
+    const smokeGeo = new THREE.DodecahedronGeometry(0.55, 1);
+    for (let i = 0; i < 16; i++) {
+      const mat = new THREE.MeshStandardMaterial({
+        color: 0x26211c,
+        roughness: 1,
+        transparent: true,
+        opacity: 0,
+      });
+      const m = new THREE.Mesh(smokeGeo, mat);
+      m.visible = false;
+      fxGroup.add(m);
+      smokePuffs.push({
+        mesh: m,
+        mat,
+        vel: new THREE.Vector3(),
+        life: 0,
+        maxLife: 1.8,
+        grow: 1.2 + Math.random() * 1.4,
+      });
+    }
+
+    // Physics / Animation State for Explosion & Fresh C4 Drop-in
+    const phys = {
+      exploding: false,
+      explodeElapsed: 0,
+      dropping: false,
+      dropElapsed: 0,
+      dropDuration: 0.62,
+      scorchOpacity: 0,
+    };
+
+    function trigger3DExplosion() {
+      phys.exploding = true;
+      phys.explodeElapsed = 0;
+      phys.dropping = false;
+      phys.scorchOpacity = 0.92;
+      orbit.shakeIntensity = 0.42;
+      blastLight.intensity = 24;
+
+      // Launch every single C4 component outward in 3D with tumbling spin
+      for (const part of shatterParts) {
+        const dir = new THREE.Vector3(
+          part.position.x + (Math.random() - 0.5) * 0.65,
+          0.95 + Math.random() * 1.25,
+          part.position.z + (Math.random() - 0.5) * 0.65
+        ).normalize();
+        const speed = (6.8 + Math.random() * 6.5) / Math.sqrt(part.userData.mass);
+        part.userData.vel.copy(dir).multiplyScalar(speed);
+        part.userData.vel.y += 3.2 + Math.random() * 4.2;
+        part.userData.angVel.set(
+          (Math.random() - 0.5) * 16,
+          (Math.random() - 0.5) * 16,
+          (Math.random() - 0.5) * 16
+        );
+      }
+
+      // Launch 65 glowing ember sparks
+      for (const s of sparks) {
+        s.mesh.visible = true;
+        s.mesh.position.set(
+          (Math.random() - 0.5) * 1.2,
+          0.45 + Math.random() * 0.5,
+          (Math.random() - 0.5) * 1.6
+        );
+        const angle = Math.random() * Math.PI * 2;
+        const elev = 0.25 + Math.random() * 1.1;
+        const spd = 7 + Math.random() * 14;
+        s.vel.set(Math.cos(angle) * spd, elev * spd * 0.85, Math.sin(angle) * spd);
+        s.life = 0;
+        s.maxLife = 0.55 + Math.random() * 0.85;
+        s.mat.opacity = 1;
+      }
+
+      // Launch 16 dark smoke puffs
+      for (const p of smokePuffs) {
+        p.mesh.visible = true;
+        p.mesh.position.set((Math.random() - 0.5) * 1.4, 0.35 + Math.random() * 0.5, (Math.random() - 0.5) * 1.8);
+        p.mesh.scale.setScalar(0.45);
+        p.vel.set((Math.random() - 0.5) * 3.8, 1.8 + Math.random() * 2.8, (Math.random() - 0.5) * 3.8);
+        p.life = 0;
+        p.maxLife = 1.3 + Math.random() * 1.0;
+        p.mat.opacity = 0.68;
+      }
+    }
+
+    function restoreIntactParts() {
+      phys.exploding = false;
+      for (const part of shatterParts) {
+        part.position.copy(part.userData.restPos);
+        part.quaternion.copy(part.userData.restQuat);
+        part.scale.copy(part.userData.restScale);
+        part.visible = true;
+      }
+      for (const entry of keypadAnimMap.values()) {
+        entry.offset = 0;
+        entry.targetOffset = 0;
+        entry.mesh.position.y = entry.baseY;
+      }
+      fireballMat.opacity = 0;
+      ringMat.opacity = 0;
+      blastLight.intensity = 0;
+    }
+
+    function startFreshC4DropIn() {
+      restoreIntactParts();
+      phys.dropping = true;
+      phys.dropElapsed = 0;
+      c4Root.position.set(0, 11.5, 0);
+      c4Root.rotation.set(0.24, -0.18, 0.14);
       setTimeout(() => playWeaponEquipSound(), 110);
     }
-    updateHUDControls();
-  }
 
-  /* =========================================================================
-   * 4. MAIN REAL-TIME ANIMATION & COUNTDOWN LOOP
-   * ========================================================================= */
-  function tick(now) {
-    if (state.mode === 'ARMED') {
-      const rem = state.armedEndTime - now;
-      state.remainingMs = Math.max(0, rem);
+    function triggerKeyPress3D(keyChar) {
+      const entry = keypadAnimMap.get(keyChar);
+      if (!entry || phys.exploding) return;
+      entry.targetOffset = -0.045;
+      entry.releaseAt = performance.now() + 115;
+    }
 
-      if (state.defusing) {
-        const elapsed = now - state.defuseStartTime;
-        const pct = Math.min(100, (elapsed / state.defuseDurationMs) * 100);
-        const leftSec = Math.max(0, (state.defuseDurationMs - elapsed) / 1000);
-        defuseBarFill.style.width = `${pct.toFixed(1)}%`;
-        defuseRemain.textContent = `${leftSec.toFixed(1)}s`;
+    /* ---- Pointer Raycasting (Click 3D Keys) & Smooth Orbit Drag ---- */
+    const raycaster = new THREE.Raycaster();
+    const pointerNdc = new THREE.Vector2();
+    let isPointerDown = false;
+    let pointerStartX = 0;
+    let pointerStartY = 0;
+    let lastPointerX = 0;
+    let lastPointerY = 0;
+    let dragDist = 0;
+    let hoveredKeyMesh = null;
 
-        if (elapsed >= state.defuseDurationMs) {
-          completeDefuse();
-        }
+    function updatePointerNdc(clientX, clientY) {
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointerNdc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+      pointerNdc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+    }
+
+    function raycastKeypad(clientX, clientY) {
+      if (!state.ready || phys.exploding || phys.dropping) return null;
+      updatePointerNdc(clientX, clientY);
+      raycaster.setFromCamera(pointerNdc, camera);
+      const hits = raycaster.intersectObjects(keypadButtonMeshes, false);
+      return hits.length > 0 ? hits[0].object : null;
+    }
+
+    function setHoveredKey(mesh) {
+      if (hoveredKeyMesh === mesh) return;
+      if (hoveredKeyMesh) {
+        hoveredKeyMesh.userData.capMat.emissive.setHex(0x000000);
       }
-
-      if (state.mode === 'ARMED') {
-        if (rem <= 0) {
-          triggerDetonation();
-        } else if (now >= state.nextBeepTime) {
-          const totalMs = state.totalSeconds * 1000;
-          const ratio = Math.max(0, Math.min(1, rem / totalMs));
-          const intervalSec = 0.095 + Math.pow(ratio, 0.85) * 0.92;
-          const ledDuration = Math.min(115, Math.max(45, intervalSec * 240));
-
-          playC4Beep(0.95);
-          flashLed(ledDuration, false);
-          state.nextBeepTime = now + intervalSec * 1000;
-        }
+      hoveredKeyMesh = mesh;
+      if (hoveredKeyMesh) {
+        hoveredKeyMesh.userData.capMat.emissive.setHex(0x28261a);
+        sceneContainer.classList.add('over-key');
+      } else {
+        sceneContainer.classList.remove('over-key');
       }
     }
 
-    drawCurrentLCD(now);
-    state.rafId = requestAnimationFrame(tick);
-  }
-
-  /* =========================================================================
-   * 5. EVENT BINDINGS (Mouse, Touch & Physical Keyboard)
-   * ========================================================================= */
-  c4Rig.addEventListener('animationend', (e) => {
-    if (e.animationName === 'c4-drop-in') {
-      c4Rig.classList.remove('dropping-in');
-    }
-  });
-
-  keypadButtons.forEach((btn) => {
-    btn.addEventListener('pointerdown', (e) => {
-      e.preventDefault();
-      handleKeyInput(btn.dataset.key);
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      if (!state.ready) return;
+      isPointerDown = true;
+      pointerStartX = lastPointerX = e.clientX;
+      pointerStartY = lastPointerY = e.clientY;
+      dragDist = 0;
+      renderer.domElement.setPointerCapture(e.pointerId);
     });
-  });
 
-  timerButtons.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      if (!state.ready || state.mode === 'ARMED') return;
-      state.totalSeconds = Number(btn.dataset.timer);
+    renderer.domElement.addEventListener('pointermove', (e) => {
+      if (!state.ready) return;
+      if (isPointerDown) {
+        const dx = e.clientX - lastPointerX;
+        const dy = e.clientY - lastPointerY;
+        lastPointerX = e.clientX;
+        lastPointerY = e.clientY;
+        dragDist += Math.hypot(dx, dy);
+
+        if (dragDist > 5) {
+          sceneContainer.classList.add('dragging');
+          setHoveredKey(null);
+          orbit.targetTheta -= dx * 0.0085;
+          orbit.targetPhi = Math.max(0.12, Math.min(1.36, orbit.targetPhi - dy * 0.0075));
+        }
+      } else {
+        const hit = raycastKeypad(e.clientX, e.clientY);
+        setHoveredKey(hit);
+      }
+    });
+
+    renderer.domElement.addEventListener('pointerup', (e) => {
+      if (!isPointerDown) return;
+      isPointerDown = false;
+      sceneContainer.classList.remove('dragging');
+
+      // Quick click/tap (< 7px drag) triggers the 3D keypad button!
+      if (dragDist < 7) {
+        const hit = raycastKeypad(e.clientX, e.clientY);
+        if (hit && hit.userData.keyChar) {
+          handleKeyInput(hit.userData.keyChar);
+        }
+      }
+    });
+
+    renderer.domElement.addEventListener('pointercancel', () => {
+      isPointerDown = false;
+      sceneContainer.classList.remove('dragging');
+    });
+
+    renderer.domElement.addEventListener('wheel', (e) => {
+      if (!state.ready) return;
+      e.preventDefault();
+      orbit.targetRadius = Math.max(3.6, Math.min(11.5, orbit.targetRadius + e.deltaY * 0.005));
+    }, { passive: false });
+
+    renderer.domElement.addEventListener('dblclick', (e) => {
+      if (!state.ready) return;
+      const hit = raycastKeypad(e.clientX, e.clientY);
+      if (!hit) resetCameraView();
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    /* ---- Game Logic Hooks Wired Into 3D Scene ---- */
+    function flashLed(durationMs = 110, green = false) {
+      if (green) {
+        state.ledColorMode = 'green';
+        state.ledOffAt = Infinity;
+        hudIcon.classList.remove('blink');
+      } else {
+        state.ledColorMode = 'red';
+        state.ledOffAt = performance.now() + durationMs;
+        hudIcon.classList.add('blink');
+      }
+    }
+
+    function clearLed() {
+      state.ledColorMode = 'off';
+      state.ledOffAt = 0;
+      hudIcon.classList.remove('blink');
+    }
+
+    function armBomb() {
+      const now = performance.now();
+      state.mode = 'ARMED';
       state.remainingMs = state.totalSeconds * 1000;
-      playSwitchClick();
+      state.armedEndTime = now + state.remainingMs;
+      state.nextBeepTime = now + 260;
+
+      playBombPlantedVoice();
+      showBanner('The bomb has been planted.');
       updateHUDControls();
-    });
-  });
-
-  kitToggle.addEventListener('click', () => {
-    if (!state.ready) return;
-    state.hasDefuseKit = !state.hasDefuseKit;
-    kitToggle.classList.toggle('active', state.hasDefuseKit);
-    kitToggle.textContent = state.hasDefuseKit ? 'KIT: ON (5s)' : 'KIT: OFF (10s)';
-    playSwitchClick();
-  });
-
-  soundToggle.addEventListener('click', () => {
-    if (!state.ready) return;
-    soundEnabled = !soundEnabled;
-    soundToggle.classList.toggle('active', soundEnabled);
-    soundToggle.textContent = soundEnabled ? 'SFX: ON' : 'SFX: OFF';
-    if (soundEnabled) {
-      playSwitchClick();
-    } else {
-      stopEmbeddedAudio();
     }
-  });
 
-  resetBtn.addEventListener('click', () => {
-    if (!state.ready) return;
-    playSwitchClick();
-    resetRound();
-  });
+    function respawnFreshC4() {
+      clearTimeout(state.respawnTimeout);
+      state.respawnTimeout = null;
+      stopDefusing();
+      clearLed();
 
-  defuseBtn.addEventListener('pointerdown', (e) => {
-    e.preventDefault();
-    startDefusing();
-  });
-  window.addEventListener('pointerup', stopDefusing);
-  window.addEventListener('pointercancel', stopDefusing);
+      state.mode = 'STANDBY';
+      state.inputBuffer = '';
+      state.remainingMs = state.totalSeconds * 1000;
+      state.errorUntil = 0;
 
-  window.addEventListener('keydown', (e) => {
-    if (!state.ready || e.repeat) return;
-    const k = e.key;
+      explosionFlash.classList.remove('boom');
+      startFreshC4DropIn();
+      updateHUDControls();
+    }
 
-    if (/^[0-9*#]$/.test(k)) {
-      e.preventDefault();
-      handleKeyInput(k);
-    } else if (k === 'Backspace') {
-      if (state.mode === 'TYPING' && state.inputBuffer.length > 0) {
-        e.preventDefault();
+    function triggerDetonation() {
+      stopDefusing();
+      stopEmbeddedAudio();
+      clearTimeout(state.respawnTimeout);
+      clearLed();
+      state.mode = 'DETONATED';
+      state.remainingMs = 0;
+
+      playExplosion();
+      playTerroristsWinVoice(1500);
+      trigger3DExplosion();
+
+      explosionFlash.classList.remove('boom');
+      void explosionFlash.offsetWidth;
+      explosionFlash.classList.add('boom');
+
+      showBanner('Terrorists Win! — Target Bombed', 't-win');
+      updateHUDControls();
+
+      // Drop a brand-new identical 3D C4 after explosion aftermath & voice line
+      state.respawnTimeout = setTimeout(() => {
+        if (state.mode === 'DETONATED') {
+          respawnFreshC4();
+        }
+      }, 3700);
+    }
+
+    function completeDefuse() {
+      stopDefusing();
+      state.mode = 'DEFUSED';
+      flashLed(0, true);
+      playBombDefusedVoice();
+      showBanner('The bomb has been defused. — Counter-Terrorists Win!', 'ct-win');
+      updateHUDControls();
+    }
+
+    function startDefusing() {
+      if (!state.ready || state.mode !== 'ARMED' || state.defusing) return;
+      state.defusing = true;
+      state.defuseDurationMs = state.hasDefuseKit ? 5000 : 10000;
+      state.defuseStartTime = performance.now();
+      defuseBtn.classList.add('holding');
+      defuseHud.classList.add('active');
+      defuseLabel.textContent = state.hasDefuseKit ? 'DEFUSING (KIT)...' : 'DEFUSING BOMB...';
+      playDefuseStart();
+    }
+
+    function stopDefusing() {
+      if (!state.defusing) return;
+      state.defusing = false;
+      defuseBtn.classList.remove('holding');
+      defuseHud.classList.remove('active');
+      defuseBarFill.style.width = '0%';
+    }
+
+    function handleKeyInput(key) {
+      if (!state.ready || state.mode === 'DETONATED' || phys.dropping) return;
+      triggerKeyPress3D(key);
+
+      if (state.mode === 'DEFUSED' || state.mode === 'ARMED') {
         playKeyClick();
-        state.inputBuffer = state.inputBuffer.slice(0, -1);
-        if (state.inputBuffer.length === 0) state.mode = 'STANDBY';
+        return;
+      }
+
+      if (key === '*') {
+        playKeyClick();
+        state.inputBuffer = '';
+        state.mode = 'STANDBY';
+        state.errorUntil = 0;
+        updateHUDControls();
+        return;
+      }
+
+      if (key === '#') {
+        playKeyClick();
+        return;
+      }
+
+      if (/^[0-9]$/.test(key)) {
+        playKeyClick();
+        state.errorUntil = 0;
+        if (state.mode === 'STANDBY') {
+          state.mode = 'TYPING';
+          state.inputBuffer = '';
+        }
+        if (state.inputBuffer.length < 7) {
+          state.inputBuffer += key;
+          flashLed(55, false);
+        }
+        if (state.inputBuffer.length === 7) {
+          if (state.inputBuffer === TARGET_CODE) {
+            armBomb();
+          } else {
+            playErrorBuzz();
+            state.errorUntil = performance.now() + 1250;
+            state.inputBuffer = '';
+            state.mode = 'STANDBY';
+          }
+        }
         updateHUDControls();
       }
-    } else if (k === 'e' || k === 'E') {
-      if (state.mode === 'ARMED') {
-        e.preventDefault();
-        startDefusing();
-      }
-    } else if (k === 'r' || k === 'R') {
-      if (state.mode === 'DETONATED' || state.mode === 'DEFUSED') {
-        playSwitchClick();
-        resetRound();
-      }
     }
-  });
 
-  window.addEventListener('keyup', (e) => {
-    if (e.key === 'e' || e.key === 'E') {
+    function resetRound() {
+      if (!state.ready) return;
+      const wasDetonated = state.mode === 'DETONATED';
+      clearTimeout(state.respawnTimeout);
+      state.respawnTimeout = null;
       stopDefusing();
+      stopEmbeddedAudio();
+      clearLed();
+
+      state.mode = 'STANDBY';
+      state.inputBuffer = '';
+      state.remainingMs = state.totalSeconds * 1000;
+      state.errorUntil = 0;
+      explosionFlash.classList.remove('boom');
+      csBanner.classList.remove('show');
+
+      if (wasDetonated) {
+        startFreshC4DropIn();
+      } else {
+        restoreIntactParts();
+        c4Root.position.set(0, 0, 0);
+        c4Root.rotation.set(0, 0, 0);
+      }
+      updateHUDControls();
     }
-  });
+
+    function updateLCDForState(now) {
+      let l1 = '    *******     ';
+      let l2 = '  ENTER CODE    ';
+
+      if (now < state.errorUntil) {
+        l1 = '  INVALID CODE  ';
+        l2 = '  ACCESS DENIED ';
+      } else if (state.mode === 'STANDBY') {
+        const blink = Math.floor(now / 550) % 2 === 0;
+        l1 = '    *******     ';
+        l2 = blink ? '  ENTER CODE    ' : '  READY [CODE]  ';
+      } else if (state.mode === 'TYPING') {
+        const cursor = Math.floor(now / 360) % 2 === 0 ? '█' : '_';
+        const typed = state.inputBuffer;
+        const display = (typed + (typed.length < 7 ? cursor : '')).padEnd(7, ' ');
+        l1 = `    ${display}     `;
+        l2 = '  ARMING CODE   ';
+      } else if (state.mode === 'ARMED') {
+        if (state.defusing) {
+          const elapsed = now - state.defuseStartTime;
+          const pct = Math.min(1, elapsed / state.defuseDurationMs);
+          const bars = Math.round(pct * 10);
+          const barStr = '[' + '█'.repeat(bars) + ' '.repeat(10 - bars) + ']';
+          l1 = '  DEFUSING C4   ';
+          l2 = `  ${barStr}  `;
+        } else {
+          const rem = Math.max(0, state.armedEndTime - now);
+          const timeStr = formatCountdown(rem);
+          const warn = rem < 10000 && Math.floor(now / 160) % 2 === 0;
+          l1 = warn ? '  ** 7355608 ** ' : '    7355608     ';
+          l2 = `   T-${timeStr}   `;
+        }
+      } else if (state.mode === 'DEFUSED') {
+        l1 = '  BOMB DEFUSED  ';
+        l2 = '  SAFE // OK    ';
+      } else if (state.mode === 'DETONATED') {
+        l1 = '  * DETONATED * ';
+        l2 = '  SIGNAL LOST   ';
+      }
+
+      if (renderLCDCanvas(l1, l2)) {
+        lcdTexture.needsUpdate = true;
+      }
+    }
+
+    /* ---- Main 60 FPS Render & Physics Loop ---- */
+    let lastFrameTime = performance.now();
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+      lastFrameTime = now;
+
+      // 1. Countdown, accelerating beeps, defuse check
+      if (state.mode === 'ARMED') {
+        const rem = state.armedEndTime - now;
+        state.remainingMs = Math.max(0, rem);
+
+        if (state.defusing) {
+          const elapsed = now - state.defuseStartTime;
+          const pct = Math.min(100, (elapsed / state.defuseDurationMs) * 100);
+          const leftSec = Math.max(0, (state.defuseDurationMs - elapsed) / 1000);
+          defuseBarFill.style.width = `${pct.toFixed(1)}%`;
+          defuseRemain.textContent = `${leftSec.toFixed(1)}s`;
+
+          if (elapsed >= state.defuseDurationMs) {
+            completeDefuse();
+          }
+        }
+
+        if (state.mode === 'ARMED') {
+          if (rem <= 0) {
+            triggerDetonation();
+          } else if (now >= state.nextBeepTime) {
+            const totalMs = state.totalSeconds * 1000;
+            const ratio = Math.max(0, Math.min(1, rem / totalMs));
+            const intervalSec = 0.095 + Math.pow(ratio, 0.85) * 0.92;
+            const ledDuration = Math.min(115, Math.max(45, intervalSec * 240));
+
+            playC4Beep(0.95);
+            flashLed(ledDuration, false);
+            state.nextBeepTime = now + intervalSec * 1000;
+          }
+        }
+      }
+
+      // 2. Dynamic 3D LED Glow & PointLight
+      if (state.ledColorMode === 'red' && now > state.ledOffAt) {
+        clearLed();
+      }
+      if (state.ledColorMode === 'red') {
+        ledMat.color.setHex(0xff4228);
+        ledMat.emissive.setHex(0xff1e08);
+        ledMat.emissiveIntensity = 4.2;
+        ledPointLight.color.setHex(0xff220c);
+        ledPointLight.intensity = 6.2;
+      } else if (state.ledColorMode === 'green') {
+        ledMat.color.setHex(0x6dff42);
+        ledMat.emissive.setHex(0x38e01c);
+        ledMat.emissiveIntensity = 3.2;
+        ledPointLight.color.setHex(0x4eff2c);
+        ledPointLight.intensity = 3.4;
+      } else {
+        ledMat.color.setHex(0x5c0c0c);
+        ledMat.emissive.setHex(0x000000);
+        ledMat.emissiveIntensity = 0;
+        ledPointLight.intensity = 0;
+      }
+
+      // 3. Smooth 3D Keypad Button Travel Animation
+      if (!phys.exploding) {
+        for (const entry of keypadAnimMap.values()) {
+          if (entry.targetOffset < 0 && now >= entry.releaseAt) {
+            entry.targetOffset = 0;
+          }
+          entry.offset += (entry.targetOffset - entry.offset) * Math.min(1, dt * 28);
+          entry.mesh.position.y = entry.baseY + entry.offset;
+        }
+      }
+
+      // 4. 3D Rigid-Body Shatter Explosion Simulation
+      if (phys.exploding) {
+        phys.explodeElapsed += dt;
+        const t = phys.explodeElapsed;
+
+        // Fireball + Shockwave Ring + Blast PointLight
+        if (t < 0.75) {
+          const p = t / 0.75;
+          fireballMesh.scale.setScalar(0.5 + p * 4.4);
+          fireballMat.opacity = Math.max(0, (1 - p) * 0.92);
+          shockRingMesh.scale.setScalar(0.5 + p * 9.5);
+          ringMat.opacity = Math.max(0, (1 - p) * 0.88);
+          blastLight.intensity = Math.max(0, 24 * Math.pow(1 - p, 2));
+        } else {
+          fireballMat.opacity = 0;
+          ringMat.opacity = 0;
+          blastLight.intensity = 0;
+        }
+
+        // Flying shattered C4 components with gravity & concrete floor bounce
+        for (const part of shatterParts) {
+          if (!part.visible) continue;
+          part.userData.vel.y -= 21.0 * dt;
+          part.position.addScaledVector(part.userData.vel, dt);
+          part.rotation.x += part.userData.angVel.x * dt;
+          part.rotation.y += part.userData.angVel.y * dt;
+          part.rotation.z += part.userData.angVel.z * dt;
+
+          if (part.position.y < 0.14) {
+            part.position.y = 0.14;
+            part.userData.vel.y = Math.abs(part.userData.vel.y) * 0.34;
+            part.userData.vel.x *= 0.82;
+            part.userData.vel.z *= 0.82;
+            part.userData.angVel.multiplyScalar(0.75);
+          }
+
+          if (t > 2.6) {
+            const shrink = Math.max(0, 1 - (t - 2.6) * 2.2);
+            part.scale.copy(part.userData.restScale).multiplyScalar(shrink);
+            if (shrink <= 0.01) part.visible = false;
+          }
+        }
+
+        // Glowing 3D Sparks
+        for (const s of sparks) {
+          if (!s.mesh.visible) continue;
+          s.life += dt;
+          if (s.life >= s.maxLife) {
+            s.mesh.visible = false;
+            continue;
+          }
+          s.vel.y -= 18 * dt;
+          s.mesh.position.addScaledVector(s.vel, dt);
+          if (s.mesh.position.y < 0.04) {
+            s.mesh.position.y = 0.04;
+            s.vel.y = Math.abs(s.vel.y) * 0.45;
+          }
+          s.mesh.lookAt(s.mesh.position.clone().add(s.vel));
+          s.mat.opacity = 1 - (s.life / s.maxLife);
+        }
+
+        // Expanding Smoke Puffs
+        for (const p of smokePuffs) {
+          if (!p.mesh.visible) continue;
+          p.life += dt;
+          if (p.life >= p.maxLife) {
+            p.mesh.visible = false;
+            continue;
+          }
+          const frac = p.life / p.maxLife;
+          p.mesh.position.addScaledVector(p.vel, dt);
+          p.vel.multiplyScalar(0.96);
+          p.mesh.scale.setScalar(0.55 + frac * p.grow * 2.2);
+          p.mat.opacity = (1 - frac) * 0.62;
+        }
+      }
+
+      // 5. Floor Scorch Fade
+      if (phys.scorchOpacity > 0) {
+        if (!phys.exploding) {
+          phys.scorchOpacity = Math.max(0, phys.scorchOpacity - dt * 1.4);
+        } else if (phys.explodeElapsed > 2.4) {
+          phys.scorchOpacity = Math.max(0, phys.scorchOpacity - dt * 0.55);
+        }
+        scorchMat.opacity = phys.scorchOpacity;
+      }
+
+      // 6. Fresh C4 Gravity Drop-In & Landing Micro-Bounce
+      if (phys.dropping) {
+        phys.dropElapsed += dt;
+        const t = Math.min(1, phys.dropElapsed / phys.dropDuration);
+
+        // Gravity fall (0..0.64) + Crisp concrete thud bounce (0.64..1.0)
+        let y = 0;
+        let rx = 0;
+        let ry = 0;
+        let rz = 0;
+
+        if (t < 0.64) {
+          const f = t / 0.64;
+          const easeIn = f * f;
+          y = 11.5 * (1 - easeIn);
+          rx = 0.24 * (1 - f);
+          ry = -0.18 * (1 - f);
+          rz = 0.14 * (1 - f);
+        } else {
+          const b = (t - 0.64) / 0.36;
+          y = Math.abs(Math.sin(b * Math.PI * 1.5)) * 0.34 * (1 - b);
+          rz = Math.sin(b * Math.PI * 2) * 0.045 * (1 - b);
+          if (b < 0.12 && orbit.shakeIntensity < 0.08) {
+            orbit.shakeIntensity = 0.09; // Subtle floor thud camera nudge
+          }
+        }
+
+        c4Root.position.set(0, y, 0);
+        c4Root.rotation.set(rx, ry, rz);
+
+        if (t >= 1) {
+          phys.dropping = false;
+          c4Root.position.set(0, 0, 0);
+          c4Root.rotation.set(0, 0, 0);
+        }
+      }
+
+      // 7. Smooth Orbit Camera Update + Detonation Shake
+      orbit.theta += (orbit.targetTheta - orbit.theta) * Math.min(1, dt * 10);
+      orbit.phi += (orbit.targetPhi - orbit.phi) * Math.min(1, dt * 10);
+      orbit.radius += (orbit.targetRadius - orbit.radius) * Math.min(1, dt * 10);
+
+      const sinPhi = Math.sin(orbit.phi);
+      const camX = DEFAULT_ORBIT.target.x + orbit.radius * sinPhi * Math.sin(orbit.theta);
+      const camY = DEFAULT_ORBIT.target.y + orbit.radius * Math.cos(orbit.phi);
+      const camZ = DEFAULT_ORBIT.target.z + orbit.radius * sinPhi * Math.cos(orbit.theta);
+
+      camera.position.set(camX, camY, camZ);
+
+      if (orbit.shakeIntensity > 0.002) {
+        camera.position.x += (Math.random() - 0.5) * orbit.shakeIntensity;
+        camera.position.y += (Math.random() - 0.5) * orbit.shakeIntensity;
+        camera.position.z += (Math.random() - 0.5) * orbit.shakeIntensity;
+        orbit.shakeIntensity *= Math.pow(0.05, dt);
+      } else {
+        orbit.shakeIntensity = 0;
+      }
+      camera.lookAt(DEFAULT_ORBIT.target);
+
+      // 8. Refresh Live 16x2 LCD CanvasTexture
+      updateLCDForState(now);
+
+      renderer.render(scene, camera);
+    }
+
+    /* ---- Bind HUD Buttons & Physical Keyboard ---- */
+    timerButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (!state.ready || state.mode === 'ARMED') return;
+        state.totalSeconds = Number(btn.dataset.timer);
+        state.remainingMs = state.totalSeconds * 1000;
+        playSwitchClick();
+        updateHUDControls();
+      });
+    });
+
+    kitToggle.addEventListener('click', () => {
+      if (!state.ready) return;
+      state.hasDefuseKit = !state.hasDefuseKit;
+      kitToggle.classList.toggle('active', state.hasDefuseKit);
+      kitToggle.textContent = state.hasDefuseKit ? 'KIT: ON (5s)' : 'KIT: OFF (10s)';
+      playSwitchClick();
+    });
+
+    soundToggle.addEventListener('click', () => {
+      if (!state.ready) return;
+      soundEnabled = !soundEnabled;
+      soundToggle.classList.toggle('active', soundEnabled);
+      soundToggle.textContent = soundEnabled ? 'SFX: ON' : 'SFX: OFF';
+      if (soundEnabled) {
+        playSwitchClick();
+      } else {
+        stopEmbeddedAudio();
+      }
+    });
+
+    resetViewBtn.addEventListener('click', () => {
+      if (!state.ready) return;
+      playSwitchClick();
+      resetCameraView();
+    });
+
+    resetBtn.addEventListener('click', () => {
+      if (!state.ready) return;
+      playSwitchClick();
+      resetRound();
+    });
+
+    defuseBtn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      startDefusing();
+    });
+    window.addEventListener('pointerup', stopDefusing);
+    window.addEventListener('pointercancel', stopDefusing);
+
+    window.addEventListener('keydown', (e) => {
+      if (!state.ready || e.repeat) return;
+      const k = e.key;
+
+      if (/^[0-9*#]$/.test(k)) {
+        e.preventDefault();
+        handleKeyInput(k);
+      } else if (k === 'Backspace') {
+        if (state.mode === 'TYPING' && state.inputBuffer.length > 0) {
+          e.preventDefault();
+          playKeyClick();
+          state.inputBuffer = state.inputBuffer.slice(0, -1);
+          if (state.inputBuffer.length === 0) state.mode = 'STANDBY';
+          updateHUDControls();
+        }
+      } else if (k === 'e' || k === 'E') {
+        if (state.mode === 'ARMED') {
+          e.preventDefault();
+          startDefusing();
+        }
+      } else if (k === 'r' || k === 'R') {
+        if (state.mode === 'DETONATED' || state.mode === 'DEFUSED') {
+          playSwitchClick();
+          resetRound();
+        }
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.key === 'e' || e.key === 'E') {
+        stopDefusing();
+      }
+    });
+
+    // Render first frame before dismissing preloader
+    updateLCDForState(performance.now());
+    renderer.render(scene, camera);
+    requestAnimationFrame(animate);
+  }
 
   /* =========================================================================
-   * 6. BOOTSTRAP: WAIT FOR ALL RESOURCES BEFORE ENABLING INTERACTION
+   * 6. BOOTSTRAP: PRELOAD ALL RESOURCES FIRST, THEN LAUNCH 3D C4
    * ========================================================================= */
-  renderLCD('    *******     ', '  LOADING...    ', true);
   updateHUDControls();
 
-  preloadAllResources().then(() => {
+  preloadAllResources().then((THREE) => {
+    buildThreeApp(THREE);
     state.ready = true;
     updateHUDControls();
-    state.rafId = requestAnimationFrame(tick);
 
     setTimeout(() => {
       loaderOverlay.classList.add('hidden');
-      playPickupSound();
+      playPickupSoundOnBoot();
     }, 180);
   });
 })();
